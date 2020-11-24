@@ -10,13 +10,13 @@ trait GYOArt_PostTypes {
 		// get the rewrite base for this
 		$_rewrite = ( get_option( 'gyoart_option_name' )['gyoart_json_permalink'] ) ?? 'our-articles';
 
-		$labels = array( 'name' => 'JSON Articles', 
+		$labels = array( 'name' => 'KP JSON Articles', 
 						 'singular_name' => 'Article', 
-						 'menu_name' => 'JSON Articles', );
+						 'menu_name' => 'KP JSON Articles', );
 		$args = array( 'label' => '', 
 			'labels' => $labels, 
 			'supports' => array( 'title', 'editor', 'page-attributes', 'thumbnail', 'custom-fields' ), 
-			'taxonomies'  => array( 'gyo_json_art_cats', 'gyo_json_art_tags' ), 
+			'taxonomies'  => array( 'kp_json_art_cats', 'kp_json_art_tags' ), 
 			'hierarchical' => true, 
 			'public' => true, 
 			'show_ui' => true, 
@@ -29,15 +29,22 @@ trait GYOArt_PostTypes {
 			'has_archive' => true, 
 			'exclude_from_search' => false, 
 			'publicly_queryable' => true, 
-			'query_var' => 'gyo_json_art', 
-			'show_in_rest' => true,
-			'capability_type' => 'post',
+			'query_var' => 'kp_json_art', 
+			'show_in_rest' => false,
+			//'capability_type' => 'post',
 			'capabilities' => array(
-					'create_posts' => false
+					'read_post' => 'read_kp_json_art',
+					'edit_post' => 'edit_kp_json_art',
+					'delete_post' => 'delete_kp_json_art',
+					'edit_posts ' => 'edit_kp_json_arts',
+					'delete_posts' => 'delete_kp_json_arts',
+					'publish_posts' => 'publish_kp_json_art',
 			),
+			'map_meta_cap' => true,
 			'rewrite' => array( 'slug' => $_rewrite ),
+
 			);
-		register_post_type( 'gyo_json_art', $args );
+		register_post_type( 'kp_json_art', $args );
 		flush_rewrite_rules( );
 
 	}

@@ -13,7 +13,7 @@ trait GYOArt_Taxonomies {
         $_rewrite = ( empty( get_option( 'gyoart_option_name' )['gyoart_json_permalink'] ) ) ? 'our-articles' : get_option( 'gyoart_option_name' )['gyoart_json_permalink'];
         
         // categories
-        register_taxonomy( 'gyo_json_art_cats', 'gyo_json_art', array(
+        register_taxonomy( 'kp_json_art_cats', 'kp_json_art', array(
 			'label' => __( 'Categories' ),
             'rewrite' => array( 'slug' => $_rewrite . '/' . $_cat_rewrite, 'with_front' => false ),
             'hierarchical' => true,
@@ -25,7 +25,7 @@ trait GYOArt_Taxonomies {
         flush_rewrite_rules( );
         
         // tags
-        register_taxonomy( 'gyo_json_art_tags', 'gyo_json_art', array(
+        register_taxonomy( 'kp_json_art_tags', 'kp_json_art', array(
 			'label' => __( 'Tags' ),
             'rewrite' => array( 'slug' => $_rewrite . '/' . $_tag_rewrite, 'with_front' => false ),
             'hierarchical' => false,

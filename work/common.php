@@ -5,36 +5,45 @@ defined('ABSPATH') OR die('No direct script access allowed');
 $_path = dirname( __FILE__, 1 );
 
 // Plugin Activation
-register_activation_hook( $_path . '/gyoarticles.php', function( ) {
+register_activation_hook( $_path . '/kp-json-articles.php', function( ) {
         
+    // really nothing to do here
+
 } );
 
 // Plugin De-Activation
-register_deactivation_hook( $_path . '/gyoarticles.php', function( ) {
+register_deactivation_hook( $_path . '/kp-json-articles.php', function( ) {
 
 	// dump our CPT
-	unregister_post_type( 'gyo_json_art' );
+	unregister_post_type( 'kp_json_art' );
 
 } );
 
 // Plugin Includes
 foreach ( scandir( dirname ( __FILE__ ) . '/inc' ) as $filename ) {
-	$path = dirname( __FILE__ ) . '/inc/' . $filename;
+
+    // gather the path
+    $path = dirname( __FILE__ ) . '/inc/' . $filename;
+    
+    // if what we found is indeed a file
 	if ( is_file( $path ) ) {
+
+        // include it
 		include_once ( $path );
 	}
 }
 
 // Fire Us Up
-add_action('init', function( ) {
+add_action( 'init', function( ) {
+
 	new class {
-        Use GYOArt_Settings, GYOArt_Processor, GYOArt_PostTypes, GYOArt_Taxonomies, GYOArt_Permissions,
+        Use KP_JA_Settings, KP_JA_Processor, GYOArt_PostTypes, GYOArt_Taxonomies, GYOArt_Permissions,
             GYOArt_Sidebar, GYOArt_Widgets, GYOArt_Shortcodes, GYOArt_Templating;
 		
 		public function __construct ( ) {
 
             // add in our settings
-            $this -> gyoart_add_settings( );
+            $this -> kp_ja_add_settings( );
 
             // add in our custom taxonomies
             $this -> gyoart_add_taxonomies( );
@@ -43,7 +52,7 @@ add_action('init', function( ) {
             $this -> gyoart_add_post_types( );
 
             // add in our work processor
-            $this -> gyoart_do_the_pull( );
+            $this -> kp_ja_do_the_pull( );
 
             // modify our permissions.  all we want for these articles is read-only access
             // but we still need to be able to delete the categories/tags, and view the admin page
@@ -63,11 +72,14 @@ add_action('init', function( ) {
             
 		}
 		
-	};
-}, 0);
+    };
+    
+}, 0 );
 
 // Common Functions
 if( ! function_exists( 'unique_multidim_array' ) ) {
+
+    // only return the unique array
     function unique_multidim_array( $array, $key ) { 
         $temp_array = array(); 
         $i = 0; 
@@ -79,13 +91,16 @@ if( ! function_exists( 'unique_multidim_array' ) ) {
             }
             $i++; 
         } 
+
         return $temp_array; 
     } 
 }
 
 // inject a custom jquery script to the admin only
 add_action( 'admin_enqueue_scripts', function( $hook ) {
-    wp_enqueue_script( 'my_custom_script', plugin_dir_url( __FILE__ ) . '/custom.js' );
+
+    // enqueue our custom script
+    wp_enqueue_script( 'kp_ja_script', plugin_dir_url( __FILE__ ) . '/custom.js' );
 
 } );
 

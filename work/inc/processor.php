@@ -2,25 +2,28 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait GYOArt_Processor {
+trait KP_JA_Processor {
 
     // process the pull
-    private function gyoart_do_the_pull( ) {
+    private function kp_ja_do_the_pull( ) {
 
-        // we need to make sure this can run long enough... 
-        // it may take awhile depending on the number of records it needs to pull
-        set_time_limit ( 300 );
+        // gracefully try to set a maximum execution time limit
+        @ini_set( 'max_execution_time', 300 );
 
         // make sure we are going to sync
-        $_sync = filter_var( ( $_GET['art_sync'] ) ?? false, FILTER_VALIDATE_BOOLEAN );
+        $_sync = filter_var( ( $_GET['kp_ja_art_sync'] ) ?? false, FILTER_VALIDATE_BOOLEAN );
         
+        // if we need to sync.. do it
         if( $_sync ) {
 
             // clean up everything first
-            $this -> clean_up( );
+            $this -> kp_ja_clean_up( );
+
+            // get the options
+            $_options = get_option( 'kp_ja_option_name' );
 
             // get our options
-            $_site_to_pull_from = ( get_option( 'gyoart_option_name' )['gyoart_json_endpoint'] ) ?? get_site_url( );
+            $_site_to_pull_from = ( $_options['kp_ja_json_endpoint'] ) ?? get_site_url( );
             
             // get our endpoints
             $_posts_endpoint = $_site_to_pull_from . '/wp-json/wp/v2/posts';
@@ -29,10 +32,10 @@ trait GYOArt_Processor {
             $_dates_endpoint = $_site_to_pull_from . '/wp-json/wp/v2/tags';
 
             // now get the rest of our settings
-            $_how_many = ( get_option( 'gyoart_option_name' )['gyoart_article_count'] ) ?? 20;
-            $_categories = ( get_option( 'gyoart_option_name' )['gyoart_article_specific_cats'] ) ?? null;
-            $_tags = ( get_option( 'gyoart_option_name' )['gyoart_article_specific_tags'] ) ?? null;
-            $_date_range = ( get_option( 'gyoart_option_name' )['gyoart_article_specific_dates'] ) ?? null;
+            $_how_many = ( $_options['kp_ja_article_count'] ) ?? 20;
+            $_categories = ( $_options['kp_ja_article_specific_cats'] ) ?? null;
+            $_tags = ( $_options['kp_ja_article_specific_tags'] ) ?? null;
+            $_date_range = ( $_options['kp_ja_article_specific_dates'] ) ?? null;
 
             // some needed holders ;)
             $_qry = array( );
@@ -100,7 +103,7 @@ trait GYOArt_Processor {
         
     }
 
-    // create the post with all it's meta as our CPT: gyo_json_art
+    // create the post with all it's meta as our CPT: kp_json_art
     protected function create_the_post( $_post, $_cat_ep, $_tag_ep ) {
 
         // setup a string to inject... we want to give credit where it is due
@@ -118,13 +121,13 @@ trait GYOArt_Processor {
             'post_title' => $_post -> title -> rendered,
             'post_excerpt' => $_post -> excerpt -> rendered,
             'post_status' => $_post -> status,
-            'post_type' => 'gyo_json_art',
+            'post_type' => 'kp_json_art',
             'post_name' => $_post -> slug,
         );
 
         // check if the post already exists... if it does, only update it... otherwise insert.
         // we'll use the slug for this
-        $_post_check = get_posts( array( 'name' => $_post -> slug, 'post_type'=> 'gyo_json_art', 'posts_per_page' => 1 ) );
+        $_post_check = get_posts( array( 'name' => $_post -> slug, 'post_type'=> 'kp_json_art', 'posts_per_page' => 1 ) );
         $_res = null;
         if( $_post_check ) {
 
@@ -144,7 +147,7 @@ trait GYOArt_Processor {
         $this -> create_tags( $_pid, $_post -> tags, $_tag_ep );
 
         // site to get from
-        $_site_to_pull_from = ( get_option( 'gyoart_option_name' )['gyoart_json_endpoint'] ) ?? get_site_url( );
+        $_site_to_pull_from = ( $_options['kp_ja_json_endpoint'] ) ?? get_site_url( );
 
         // now get the post image, either the normal attachment, or ACF
         if( $_post -> featured_media > 0 ) {
@@ -300,11 +303,11 @@ trait GYOArt_Processor {
 
         // check if the category returned from the wp already exists... if not create it, otherwise skip it
         foreach( $_resp as $_new_term ) {
-            $_cur_cats = get_terms( array( 'taxonomy' => 'gyo_json_art_cats', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
+            $_cur_cats = get_terms( array( 'taxonomy' => 'kp_json_art_cats', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
             if( ! $_cur_cats ) {
                 // create the category
                 $_new_cat_id = wp_insert_category( array(
-                    'taxonomy' => 'gyo_json_art_cats',
+                    'taxonomy' => 'kp_json_art_cats',
                     'cat_name' => $_new_term -> name,
                 ) );
                 if( $_new_cat_id != 0 ) {
@@ -316,7 +319,7 @@ trait GYOArt_Processor {
         }
 
         // now we need to associate the categories to the posts
-        $_t = wp_set_post_terms( $_post, $_new_cats, 'gyo_json_art_cats' );
+        $_t = wp_set_post_terms( $_post, $_new_cats, 'kp_json_art_cats' );
 
     }
 
@@ -340,11 +343,11 @@ trait GYOArt_Processor {
 
         // check if the category returned from the wp already exists... if not create it, otherwise skip it
         foreach( $_resp as $_new_term ) {
-            $_cur_cats = get_terms( array( 'taxonomy' => 'gyo_json_art_tags', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
+            $_cur_cats = get_terms( array( 'taxonomy' => 'kp_json_art_tags', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
             if( ! $_cur_cats ) {
                 // create the tag
                 $_new_cat_id = wp_insert_category( array(
-                    'taxonomy' => 'gyo_json_art_tags',
+                    'taxonomy' => 'kp_json_art_tags',
                     'cat_name' => $_new_term -> name,
                 ), true );
                 if( $_new_cat_id != 0 ) {
@@ -356,7 +359,7 @@ trait GYOArt_Processor {
         }
 
         // now we need to associate the categories to the posts
-        $_t = wp_set_post_terms( $_post, $_new_cats, 'gyo_json_art_tags' );
+        $_t = wp_set_post_terms( $_post, $_new_cats, 'kp_json_art_tags' );
 
     }
 
@@ -382,10 +385,10 @@ trait GYOArt_Processor {
     }
 
     // clean up the posts
-    protected function clean_up( ) {
+    protected function kp_ja_clean_up( ) {
 
         // query the post type
-        $_posts = get_posts( array( 'post_type' => 'gyo_json_art', 'numberposts' => -1 ) );
+        $_posts = get_posts( array( 'post_type' => 'kp_json_art', 'numberposts' => -1 ) );
 
         // loop over them
         foreach ( $_posts as $_post ) {
@@ -398,15 +401,15 @@ trait GYOArt_Processor {
         }
 
         // clean out the categories
-        $_cats = get_terms( 'gyo_json_art_cats', array( 'fields' => 'ids', 'hide_empty' => false ) );
+        $_cats = get_terms( 'kp_json_art_cats', array( 'fields' => 'ids', 'hide_empty' => false ) );
         foreach ( $_cats as $_cat ) {
-            wp_delete_term( $_cat, 'gyo_json_art_cats' );
+            wp_delete_term( $_cat, 'kp_json_art_cats' );
         }
 
         // clean out the tags
-        $_tags = get_terms( 'gyo_json_art_tags', array( 'fields' => 'ids', 'hide_empty' => false ) );
+        $_tags = get_terms( 'kp_json_art_tags', array( 'fields' => 'ids', 'hide_empty' => false ) );
         foreach ( $_tags as $_tag ) {
-            wp_delete_term( $_tag, 'gyo_json_art_tags' );
+            wp_delete_term( $_tag, 'kp_json_art_tags' );
         }
 
     }
