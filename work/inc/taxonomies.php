@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 trait GYOArt_Taxonomies {
 
     // add in our custom taxonomies
-    private function gyoart_add_taxonomies( ) {
+    private function kp_ja_add_taxonomies( ) {
 
         // get the rewrite base for these
 		$_cat_rewrite = ( empty( get_option( 'gyoart_option_name' )['gyoart_json_cat_permalink'] ) ) ? 'category' : get_option( 'gyoart_option_name' )['gyoart_json_cat_permalink'];
@@ -19,9 +19,14 @@ trait GYOArt_Taxonomies {
             'hierarchical' => true,
 			'public' => true,
 			'publicly_queryable' => true,
-			'show_in_rest' => true,
-			'show_admin_column' => true,
+            'show_in_rest' => true,
+            'show_ui' => true,
+            'show_in_menu' => false,
+            'show_in_nav_menus' => false,
+        'show_admin_column' => false,
         ) );
+
+        // flush the rewrite rules
         flush_rewrite_rules( );
         
         // tags
@@ -32,9 +37,14 @@ trait GYOArt_Taxonomies {
 			'public' => true,
 			'publicly_queryable' => true,
 			'show_in_rest' => true,
-			'show_admin_column' => true,
-			'show_in_nav_menus' => false,
+            'show_admin_column' => true,
+            'show_ui' => true,
+            'show_in_menu' => false,
+            'show_in_nav_menus' => false,
+            'show_in_nav_menus' => false,
         ) );
+
+        // flush our rewrites
         flush_rewrite_rules( );
 
     }

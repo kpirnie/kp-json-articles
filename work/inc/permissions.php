@@ -5,63 +5,79 @@ defined('ABSPATH') OR die('No direct script access allowed');
 trait GYOArt_Permissions {
 
     // add in our permissions settings for this.
-    private function gyoart_mod_permissions( ) {
+    private function kp_ja_mod_permissions( ) {
 
-        // change the view link on the admin page to open in a new tab...
-        add_filter( 'post_type_link', function( $permalink, $post ) {
-            global $pagenow;
-            if( $post -> post_type == 'kp_json_art' && $pagenow == 'edit.php' ) {
-                $permalink .= '" target="_blank';
+        // make sure some columns are dumped...
+        add_filter( 'manage_edit-kp_json_art_columns', function ( $_cols ) {
+
+            // unset all the columns
+            foreach( $_cols as $key => $title ) {
+
+                // unset the column
+                unset( $_cols[$key] );
             }
-            return $permalink;
+
+            // add a couple new column for these
+            $_cols['kp_ja_title'] = 'Title';
+            $_cols['kp_ja_cats'] = 'Categories';
+            $_cols['kp_ja_tags'] = 'Tags';
+            $_cols['kp_ja_date'] = 'Date';
+
+            // return the columns array
+            return $_cols;
+
         }, 10, 2 );
 
-        // make sure the yoast columns are dumped...
-        add_filter( 'manage_edit-kp_json_art_columns', function ( $columns ) {
-            unset( $columns['wpseo-score'] );
-            unset( $columns['wpseo-score-readability'] );
-            unset( $columns['wpseo-title'] );
-            unset( $columns['wpseo-metadesc'] );
-            unset( $columns['wpseo-focuskw'] );
-            unset( $columns['wpseo-links'] );
-            unset( $columns['wpseo-linked'] );
-            unset( $columns['gadwp_stats'] );
-            return $columns;
-        }, 10, 1 );
+        // now let's populate the data we want in the columns
+        add_action( 'manage_kp_json_art_posts_custom_column', function( $_col, $_id ) {
 
-        add_action( 'admin_init', function( ) {
+            // populate the post object
+            $_post = get_post( $_id );
 
-            // get our roles global
-            global $wp_roles;
+            // if the column is the title
+            if( $_col == 'kp_ja_title' ) {
 
-            // hold our capabilities
-            $_caps = array(
-                'read_kp_json_art',
-                'edit_kp_json_art',
-                'delete_kp_json_art',
-                'edit_kp_json_arts',
-                'delete_kp_json_arts',
-                'publish_kp_json_art',
-
-            );
-
-            // loop over each role
-            foreach( $wp_roles -> roles as $role ) {
-
-                // get the role object
-                $_the_role = get_role( strtolower( $role['name'] ) );
-
-                // loop over the array or capabilities to remove
-                foreach ( $_caps as $cap ) {
-     
-                    // Remove the capability.
-                    $_the_role -> remove_cap( $cap );
-                }
-
+                // write out the post title, as the permalink
+                ?>
+                <a href="<?php echo esc_url( get_permalink( $_id ) ); ?>" target="_blank"><?php _e( $_post -> post_title ); ?></a>
+                <?php
+                
             }
 
-        }, 10, 0 );
+            // the categories columns
+            if( $_col == 'kp_ja_cats' ) {
 
+                // get the posts categories
+                $_cats = wp_get_post_terms( $_id, 'kp_json_art_cats' );
+                
+                // now write it out as a list
+                foreach( $_cats as $_cat ) {
+                    _e( $_cat -> name . ', ' );
+                };
+            }
+
+            // the tags columns
+            if( $_col == 'kp_ja_tags' ) {
+
+                // get the posts tags
+                $_tags = wp_get_post_terms( $_id, 'kp_json_art_tags' );
+                
+                // now write it out as a list
+                foreach( $_tags as $_tag ) {
+                    _e( $_tag -> name . ', ' );
+                };
+            }
+
+            // the date columns
+            if( $_col == 'kp_ja_date' ) {
+
+                // write out the date
+                _e( 'Published On:<br />' . $_post -> post_date );
+            }
+
+        }, 10, 2 );
+
+        // remove the add links
         add_action( 'admin_menu', function( ) {
 
 			// Hide sidebar link
@@ -73,7 +89,22 @@ trait GYOArt_Permissions {
 				echo '<style type="text/css">.page-title-action { display:none; }</style>';
 			}
 
-		} );
+        } );
+        
+        // remove the links from the list page
+        add_filter( 'page_row_actions', function( $_actions ) {
+
+            // make sure we're only doing this for our json articles
+            if( get_post_type( ) === 'kp_json_art' )
+                unset( $_actions['edit'] );
+                unset( $_actions['view'] );
+                unset( $_actions['trash'] );
+                unset( $_actions['inline hide-if-no-js'] );
+
+            // return the rest of the array
+            return $_actions;
+                
+        }, 10, 2 );
 
 
     }

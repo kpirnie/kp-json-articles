@@ -31,21 +31,18 @@ trait GYOArt_PostTypes {
 			'publicly_queryable' => true, 
 			'query_var' => 'kp_json_art', 
 			'show_in_rest' => false,
-			//'capability_type' => 'post',
-			'capabilities' => array(
-					'read_post' => 'read_kp_json_art',
-					'edit_post' => 'edit_kp_json_art',
-					'delete_post' => 'delete_kp_json_art',
-					'edit_posts ' => 'edit_kp_json_arts',
-					'delete_posts' => 'delete_kp_json_arts',
-					'publish_posts' => 'publish_kp_json_art',
-			),
-			'map_meta_cap' => true,
+			'capability_type' => 'post',
 			'rewrite' => array( 'slug' => $_rewrite ),
 
-			);
+		);
+
+		// register the post type
 		register_post_type( 'kp_json_art', $args );
+
+		// flush the rewrites so we can have permalinks
 		flush_rewrite_rules( );
+
+
 
 	}
 

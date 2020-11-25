@@ -46,7 +46,7 @@ add_action( 'init', function( ) {
             $this -> kp_ja_add_settings( );
 
             // add in our custom taxonomies
-            $this -> gyoart_add_taxonomies( );
+            $this -> kp_ja_add_taxonomies( );
 
             // add in our CPT
             $this -> gyoart_add_post_types( );
@@ -56,7 +56,7 @@ add_action( 'init', function( ) {
 
             // modify our permissions.  all we want for these articles is read-only access
             // but we still need to be able to delete the categories/tags, and view the admin page
-            $this -> gyoart_mod_permissions( );
+            $this -> kp_ja_mod_permissions( );
 
             // add in our template processing
             $this -> gyoart_add_templating( );          
