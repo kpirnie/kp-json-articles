@@ -1,22 +1,22 @@
 <?php
+
 // We don't want to allow direct access to this
-defined('ABSPATH') OR die('No direct script access allowed');
-$theme_path = get_stylesheet_directory_uri() . '/';
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
 // get header
-get_header();
+get_header( );
 
 // pull our setting for the number of articles to display per page
-$_art_per_age = ( empty( get_option( 'gyoart_option_name' )['gyoart_article_display_count'] ) ) ? 5 : get_option( 'gyoart_option_name' )['gyoart_article_display_count'];
+$_art_per_age = ( empty( get_option( 'kp_ja_option_name' )['kp_ja_article_display_count'] ) ) ? 5 : get_option( 'kp_ja_option_name' )['kp_ja_article_display_count'];
 
 // get the category we are in
 $cur_cat = get_queried_object( );
 
 // run our querying to get the proper CPT
-$_qry = new WP_Query( array( 'post_type' => 'gyo_json_art', 'posts_per_page' => $_art_per_age, 'paged' => $paged, 'orderby' => 'date','order' => 'DESC', 
+$_qry = new WP_Query( array( 'post_type' => 'kp_json_art', 'posts_per_page' => $_art_per_age, 'paged' => $paged, 'orderby' => 'date','order' => 'DESC', 
 'tax_query' => array(
     array (
-        'taxonomy' => 'gyo_json_art_cats',
+        'taxonomy' => 'kp_json_art_tags',
         'field' => 'slug',
         'terms' => $cur_cat -> slug,
     )
@@ -29,13 +29,21 @@ $_qry = new WP_Query( array( 'post_type' => 'gyo_json_art', 'posts_per_page' => 
 		<div class="row">
             <div class="col-lg-4">
                 <?php
-                    dynamic_sidebar( 'gyoart_sidebar' );
+
+                    // get our sidebar
+                    dynamic_sidebar( 'kp_ja_sidebar' );
                 ?>
 			</div>			
             <div class="col-lg-8">
                 <?php 
+
+                    // get the max number of pages we should have
                     $pg_ct = $_qry -> max_num_pages;
+
+                    // while we have posts, loop them
                     while( $_qry -> have_posts( ) ) : $_qry -> the_post( );
+
+                        // setup some standard variables
                         $_link = get_the_permalink( );
                         $_pid = $post -> ID;
                     ?>
@@ -52,11 +60,15 @@ $_qry = new WP_Query( array( 'post_type' => 'gyo_json_art', 'posts_per_page' => 
                                         <dl class="article-categories">
                                             <dt>Categories</dt>
                                             <?php
-                                                $_cats = wp_get_post_terms( $_pid, 'gyo_json_art_cats' );
+
+                                                // get our categories
+                                                $_cats = wp_get_post_terms( $_pid, 'kp_json_art_cats' );
+
+                                                // loop them and display
                                                 foreach( $_cats as $_cat ) {
                                                     ?>
                                                     <dd class="article-category">
-                                                        <a href="<?php echo esc_url( get_term_link( $_cat, 'gyo_json_art_cats' ) ); ?>" title="<?php echo $_cat -> name; ?>"><?php echo $_cat -> name; ?></a>
+                                                        <a href="<?php echo esc_url( get_term_link( $_cat, 'kp_json_art_cats' ) ); ?>" title="<?php echo $_cat -> name; ?>"><?php echo $_cat -> name; ?></a>
                                                     </dd>
                                                     <?php
                                                 }
@@ -65,11 +77,15 @@ $_qry = new WP_Query( array( 'post_type' => 'gyo_json_art', 'posts_per_page' => 
                                         <dl class="article-tags">
                                             <dt>Tags</dt>
                                             <?php
-                                                $_tags = wp_get_post_terms( $_pid, 'gyo_json_art_tags' );
+
+                                                // get our tags
+                                                $_tags = wp_get_post_terms( $_pid, 'kp_json_art_tags' );
+
+                                                // loop them and display
                                                 foreach( $_tags as $_tag ) {
                                                     ?>
                                                     <dd class="article-tag">
-                                                        <a href="<?php echo esc_url( get_term_link( $_tag, 'gyo_json_art_tags' ) ); ?>" title="<?php echo $_tag -> name; ?>"><?php echo $_tag -> name; ?></a>
+                                                        <a href="<?php echo esc_url( get_term_link( $_tag, 'kp_json_art_tags' ) ); ?>" title="<?php echo $_tag -> name; ?>"><?php echo $_tag -> name; ?></a>
                                                     </dd>
                                                     <?php
                                                 }
@@ -79,7 +95,9 @@ $_qry = new WP_Query( array( 'post_type' => 'gyo_json_art', 'posts_per_page' => 
                                 </header>
                                 <section class="section article-content">
                                     <?php
-                                        echo apply_filters( 'the_content', wp_trim_words( $post -> post_content, 25 ), 1 ); 
+
+                                        // create an excerpt and render
+                                        _e( wp_trim_words( $post -> post_content, 25 ) ); 
                                     ?>
                                     <a href="<?php echo $_link; ?>" title="<?php echo $post -> post_title; ?>" class="btn btn-primary">Read More</a>
                                 </section>
@@ -91,6 +109,8 @@ $_qry = new WP_Query( array( 'post_type' => 'gyo_json_art', 'posts_per_page' => 
                 <footer class="article-footer">
                     <nav class="article-navigation">
                         <?php
+
+                            // render out our pagination links
                             echo paginate_links( array(
                                 'prev_text'=>' Previous ', 
                                 'next_text'=>' Next ', 
@@ -113,4 +133,4 @@ $_qry = new WP_Query( array( 'post_type' => 'gyo_json_art', 'posts_per_page' => 
 wp_reset_query( );
 
 // get footer
-get_footer();
+get_footer( );

@@ -1,15 +1,18 @@
 <?php
+
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait GYOArt_Sidebar {
+trait KP_JA_Sidebar {
 
     // add in our sidebar
-    private function gyoart_add_sidebar( ) {
+    private function kp_ja_add_sidebar( ) {
+
+        // register our sidebar
         register_sidebar(
             array (
                 'name' => __( 'JSON Articles' ),
-                'id' => 'gyoart_sidebar',
+                'id' => 'kp_ja_sidebar',
                 'description' => __( 'Widgets in this sidebar will be shown on the JSON Article pages.' ),
                 'before_widget' => '<div class="widget-content">',
                 'after_widget' => "</div>",
@@ -17,6 +20,6 @@ trait GYOArt_Sidebar {
                 'after_title' => '</h2>',
             )
         );
-}
+    }
 
 }

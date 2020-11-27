@@ -1,4 +1,5 @@
 <?php
+
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
@@ -23,6 +24,11 @@ trait KP_JA_Settings {
 
 		// hook into our admin initialization
         add_action( 'admin_init', function( ) {
+
+			// if our transient is gone 
+			if( delete_transient( 'kp_ja_flush_rewrites' ) ) {
+				flush_rewrite_rules( );
+			}
 
 			// register our settings
 			register_setting(
@@ -128,8 +134,14 @@ trait KP_JA_Settings {
 
     // create our settings page
 	function kp_ja_create_settings_page( ) {
+
+		// get our options
 		$this -> kp_ja_options = get_option( 'kp_ja_option_name' );
+
+		// add thickbox for our syncer
 		add_thickbox( );
+
+		// if we're syncing...
 		if( isset( $_GET['kp_ja_art_sync'] ) && $_GET['kp_ja_art_sync'] == '1' ){
 			?>
 			<div class="notice notice-success is-dismissible">
@@ -141,6 +153,7 @@ trait KP_JA_Settings {
 		<div class="wrap">
 			<h2>JSON Articles Feed</h2>
 			<p>Configure your JSON Feed below. Please contact your provider for the necessary information.</p>
+			<p><strong>NOTE:</strong> If you are pulling more than 20 articles, wp-admin may timeout.  Please use the CLI instead: <code>wp kp_ja_sync run_sync</code></p>
 			<form method="post" action="options.php" id="kp_ja_form">
 				<?php
 					wp_nonce_field( 'update-options' );
@@ -202,8 +215,9 @@ trait KP_JA_Settings {
 	}
 	public function kp_ja_article_display_count_callback() {
 		printf(
-			'<input class="regular-text" type="text" name="kp_ja_option_name[kp_ja_article_display_count]" id="kp_ja_article_display_count" value="%s">',
-			isset( $this->kp_ja_options['kp_ja_article_display_count'] ) ? esc_attr( $this->kp_ja_options['kp_ja_article_display_count']) : 5
+			'<input class="regular-text" type="text" name="kp_ja_option_name[kp_ja_article_display_count]" id="kp_ja_article_display_count" value="%s">%s',
+			isset( $this->kp_ja_options['kp_ja_article_display_count'] ) ? esc_attr( $this->kp_ja_options['kp_ja_article_display_count']) : 5,
+			'<br /><small><strong>NOTE:</strong> If you are pulling more than 20 articles, wp-admin may timeout.  Please use the CLI instead: <code>wp kp_ja_sync run_sync</code></small>'
 		);
 	}
 	public function kp_ja_article_count_callback() {
@@ -233,7 +247,14 @@ trait KP_JA_Settings {
 
     // fields sanitization
     public function kp_ja_sanitize( $input ) { 
-        $sanitary_values = array();
+
+		// setup a transient here so we know to flush the rewrites in case they are changed here
+		set_transient( 'kp_ja_flush_rewrites', true );
+
+		// hold our return array
+		$sanitary_values = array( );
+		
+		// sanitize our input
 		if ( isset( $input['kp_ja_json_endpoint'] ) ) {
 			$sanitary_values['kp_ja_json_endpoint'] = sanitize_text_field( $input['kp_ja_json_endpoint'] );
 		}
@@ -262,6 +283,7 @@ trait KP_JA_Settings {
 			$sanitary_values['kp_ja_article_specific_dates'] = sanitize_text_field( $input['kp_ja_article_specific_dates'] );
 		}
 
+		// return our sanitized values
 		return $sanitary_values;
     }
 

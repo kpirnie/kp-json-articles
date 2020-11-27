@@ -2,25 +2,30 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait GYOArt_Widgets {
+trait KP_JA_Widgets {
 
 	// add in a few custom widgets
-	private function gyoart_add_widgets( ) {
-		register_widget( 'GYOART_Cat_Widget' );
-		register_widget( 'GYOART_Tag_Widget' );
-		register_widget( 'GYOART_Recent_Widget' );
+	private function kp_ja_add_widgets( ) {
+
+		// register our widgets
+		register_widget( 'KP_JA_Cat_Widget' );
+		register_widget( 'KP_JA_Tag_Widget' );
+		register_widget( 'KP_JA_Recent_Widget' );
 	}
 
 }
 
 // Build our recent posts widget
-class GYOART_Recent_Widget extends WP_Widget {
+class KP_JA_Recent_Widget extends WP_Widget {
+
+	// fire up our widget functionality
 	function __construct( ) {
-		parent::__construct( 'gyoarrt_recents_widget',
+		parent::__construct( 'KP_JA_Recent_Widget',
 							'JSON Recent Articles',
 							array( 'description' => 'Displays your recent JSON Articles.' ) );
 	}
 	
+	// hook the update
 	function update( $new, $old ) {
 		$_old = $old;
 		$_old['title'] = strip_tags( $new['title'] );
@@ -28,6 +33,7 @@ class GYOART_Recent_Widget extends WP_Widget {
 		return $_old;
 	}
 	
+	// hook the actual widget form
 	function form( $inst ) {
 		$title = ( $inst ) ? esc_attr( $inst['title'] ) : '' ;
 		$numberOfPosts = ( $inst ) ? esc_attr( $inst['numberOfPosts'] ) : 5 ;
@@ -61,14 +67,14 @@ class GYOART_Recent_Widget extends WP_Widget {
 		if( $title ) {
 			echo $before_title . $title . $after_title;
 		}
-		$this -> get_jsonart_recents( $num_posts );
+		$this -> get_kp_ja_recents( $num_posts );
 		echo $after_widget;
 	}
 	
-	function get_jsonart_recents( $num_posts ) {
+	function get_kp_ja_recents( $num_posts ) {
 		
 		$qry = new WP_Query( array( 
-			'post_type' => 'gyo_json_art', 'posts_per_page' => $num_posts, 'orderby' => 
+			'post_type' => 'kp_json_art', 'posts_per_page' => $num_posts, 'orderby' => 
 			'date', 'order' => 'DESC' ) );
 		$rs = $qry->get_posts( );
 		if( $rs ){
@@ -88,10 +94,11 @@ class GYOART_Recent_Widget extends WP_Widget {
 }
 
 // Build our tag cloud widget
-class GYOART_Tag_Widget extends WP_Widget {
+class KP_JA_Tag_Widget extends WP_Widget {
 	
 	function __construct( ) {
-		parent::__construct( 'gyoart_tag_widget',
+
+		parent::__construct( 'KP_JA_Tag_Widget',
 							'JSON Article Tags',
 							array( 'description' => 'Displays your JSON Article Tags Cloud.' ) );
 	}
@@ -120,21 +127,21 @@ class GYOART_Tag_Widget extends WP_Widget {
 			echo $before_title . $title . $after_title;
 		}
 		echo '<p>';
-		$this -> get_jsonart_tags( );
+		$this -> get_kp_ja_tags( );
 		echo '</p>';
 		echo $after_widget;
 	}
 	
-	function get_jsonart_tags( ) {
-		wp_tag_cloud( array( 'taxonomy' => 'gyo_json_art_tags', 'echo' => true ) );
+	function get_kp_ja_tags( ) {
+		wp_tag_cloud( array( 'taxonomy' => 'kp_json_art_tags', 'echo' => true ) );
 	}
 }
 
 // Build our category widget
-class GYOART_Cat_Widget extends WP_Widget {
+class KP_JA_Cat_Widget extends WP_Widget {
 	
 	function __construct( ) {
-		parent::__construct( 'gyoart_cat_widget',
+		parent::__construct( 'KP_JA_Cat_Widget',
 							'JSON Article Categories',
 							array( 'description' => 'Displays your JSON Article Categories.' ) );
 	}
@@ -176,17 +183,17 @@ class GYOART_Cat_Widget extends WP_Widget {
 		if( $title ) {
 			echo $before_title . $title . $after_title;
 		}
-		$this -> get_gyoart_cats( 0, $inst );
+		$this -> get_kp_ja_cats( 0, $inst );
 		echo $after_widget;
 	}
 	
-	function get_gyoart_cats( $_parent, $inst ) {
+	function get_kp_ja_cats( $_parent, $inst ) {
 		// get the settings
 		$hierarchical = filter_var( $inst['hierarchical'], FILTER_VALIDATE_BOOLEAN ) ?? false;
 		$showcount = filter_var( $inst['count'], FILTER_VALIDATE_BOOLEAN ) ?? false;
 		$dropdown = filter_var( $inst['dropdown'], FILTER_VALIDATE_BOOLEAN ) ?? false;
 		// we'll also need the set permalink slug from the plugin options
-		$_cat_rewrite = ( empty( get_option( 'gyoart_option_name' )['gyoart_json_cat_permalink'] ) ) ? 'category' : get_option( 'gyoart_option_name' )['gyoart_json_cat_permalink'];
+		$_cat_rewrite = ( empty( get_option( 'kp_ja_option_name' )['kp_ja_json_cat_permalink'] ) ) ? 'category' : get_option( 'kp_ja_option_name' )['kp_ja_json_cat_permalink'];
 		if( $dropdown ) {
 			$args = array(
 				'orderby' => 'name',
@@ -198,7 +205,7 @@ class GYOART_Cat_Widget extends WP_Widget {
 				'hierarchical'       => $hierarchical,
 				'class'              => 'form-control',
 				'depth'              => 0,
-				'taxonomy'           => 'gyo_json_art_cats',
+				'taxonomy'           => 'kp_json_art_cats',
 				'hide_if_empty'      => true, 
 				'parent' => $_parent,
 				'show_option_none' => 'Select Category',
@@ -230,13 +237,13 @@ class GYOART_Cat_Widget extends WP_Widget {
 				'hierarchical'       => $hierarchical,
 				'class'              => 'form-control',
 				'depth'              => 0,
-				'taxonomy'           => 'gyo_json_art_cats',
+				'taxonomy'           => 'kp_json_art_cats',
 				'hide_if_empty'      => true, 
 				'parent' => $_parent
 			);
 			$terms = get_terms( $args );
 				?>
-				<ul class="gyoart-cats-widget-list">
+				<ul class="kp_ja-cats-widget-list">
 					<?php
 						foreach( $terms as $term ) {
 							$term_link = get_term_link( $term );
@@ -248,7 +255,7 @@ class GYOART_Cat_Widget extends WP_Widget {
 							echo $term->name;
 							echo '	</a>';
 							echo ' (' . $term -> count . ')';
-							$this -> get_gyoart_cats( $term -> term_id, $inst );
+							$this -> get_kp_ja_cats( $term -> term_id, $inst );
 							echo '</li>';
 						}
 					?>

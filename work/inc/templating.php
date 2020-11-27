@@ -1,39 +1,52 @@
 <?php
+
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait GYOArt_Templating {
+trait KP_JA_Templating {
 
     // add in our template processing
-    private function gyoart_add_templating( ) {
+    private function kp_ja_add_templating( ) {
+
+		// hook into our templating filter
         add_filter( 'template_include', function( $template ) {
+
+			// get our post global
 			global $post;
-			if ( ( isset( $post ) ) && 'gyo_json_art' == $post -> post_type ) {
-				// index
-				if( is_post_type_archive( 'gyo_json_art' ) ) {
-					$temp = locate_template( array( "gyojsonart-archive.php" ) );
-					$template = ( ! empty( $temp ) ) ? $temp : dirname( __FILE__, 3 ) . '/templates/gyojsonart-archive.php';
+
+			// check what we've got here
+			if ( ( isset( $post ) ) && 'kp_json_art' == $post -> post_type ) {
+
+				// its the archive page
+				if( is_post_type_archive( 'kp_json_art' ) ) {
+					$temp = locate_template( array( "kpja-archive.php" ) );
+					$template = ( ! empty( $temp ) ) ? $temp : dirname( __FILE__, 3 ) . '/templates/kpja-archive.php';
 				}
+
 				// single
-				if( is_singular( 'gyo_json_art' ) ) {
-					$temp = locate_template( array( "gyojsonart-single.php" ) );
-					$template = ( ! empty( $temp ) ) ? $temp :  dirname( __FILE__, 3 ) . '/templates/gyojsonart-single.php';
+				if( is_singular( 'kp_json_art' ) ) {
+					$temp = locate_template( array( "kpja-single.php" ) );
+					$template = ( ! empty( $temp ) ) ? $temp :  dirname( __FILE__, 3 ) . '/templates/kpja-single.php';
 				}
+
 				// category
-				if( is_tax( 'gyo_json_art_cats' ) ) {
-					$temp = locate_template( array( "gyojsonart-category.php" ) );
-					$template = ( ! empty( $temp ) ) ? $temp : dirname( __FILE__, 3 ) . '/templates/gyojsonart-category.php';
+				if( is_tax( 'kp_json_art_cats' ) ) {
+					$temp = locate_template( array( "kpja-category.php" ) );
+					$template = ( ! empty( $temp ) ) ? $temp : dirname( __FILE__, 3 ) . '/templates/kpja-category.php';
 				}
+
 				// tag
-				if( is_tax( 'gyo_json_art_tags' ) ) {
-					$temp = locate_template( array( "gyojsonart-tag.php" ) );
-					$template = ( ! empty( $temp ) ) ? $temp : dirname( __FILE__, 3 ) . '/templates/gyojsonart-tag.php';
+				if( is_tax( 'kp_json_art_tags' ) ) {
+					$temp = locate_template( array( "kpja-tag.php" ) );
+					$template = ( ! empty( $temp ) ) ? $temp : dirname( __FILE__, 3 ) . '/templates/kpja-tag.php';
 				}
-				//var_dump( $template );
+
 			}
+			
+			// return our template
 			return $template;
+
 		} );
     }
-
 
 }

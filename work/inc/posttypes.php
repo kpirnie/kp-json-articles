@@ -1,18 +1,22 @@
 <?php
+
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait GYOArt_PostTypes {
+trait KP_JA_PostTypes {
 
     // add in our CPT
-    private function gyoart_add_post_types( ) {
+    private function kp_ja_add_post_types( ) {
 		
 		// get the rewrite base for this
-		$_rewrite = ( get_option( 'gyoart_option_name' )['gyoart_json_permalink'] ) ?? 'our-articles';
+		$_rewrite = ( get_option( 'kp_ja_option_name' )['kp_ja_json_permalink'] ) ?? 'our-articles';
 
+		// setup some labels for our arguments
 		$labels = array( 'name' => 'KP JSON Articles', 
 						 'singular_name' => 'Article', 
 						 'menu_name' => 'KP JSON Articles', );
+
+		// setup the arguments for the post type
 		$args = array( 'label' => '', 
 			'labels' => $labels, 
 			'supports' => array( 'title', 'editor', 'page-attributes', 'thumbnail', 'custom-fields' ), 
@@ -41,8 +45,6 @@ trait GYOArt_PostTypes {
 
 		// flush the rewrites so we can have permalinks
 		flush_rewrite_rules( );
-
-
 
 	}
 

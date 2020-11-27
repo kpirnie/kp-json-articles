@@ -1,8 +1,9 @@
 <?php
-// We don't want to allow direct access to this
-defined('ABSPATH') OR die('No direct script access allowed');
 
-trait GYOArt_Permissions {
+// We don't want to allow direct access to this
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+
+trait KP_JA_Permissions {
 
     // add in our permissions settings for this.
     private function kp_ja_mod_permissions( ) {

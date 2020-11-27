@@ -1,1 +1,1 @@
-# WMH Article Puller
+# KP JSON Article Puller

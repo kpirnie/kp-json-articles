@@ -1,10 +1,10 @@
 <?php
+
 // We don't want to allow direct access to this
-defined('ABSPATH') OR die('No direct script access allowed');
-$theme_path = get_stylesheet_directory_uri() . '/';
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
 // get header
-get_header();
+get_header( );
 
 ?>
 
@@ -13,12 +13,18 @@ get_header();
 		<div class="row">
             <div class="col-lg-4">
                 <?php
-                    dynamic_sidebar( 'gyoart_sidebar' );
+
+                    // get our sidebar
+                    dynamic_sidebar( 'kp_ja_sidebar' );
                 ?>
 			</div>			
             <div class="col-lg-8">
                 <?php 
+
+                    // while he have posts here, loop them
                     while( have_posts( ) ) : the_post( );
+
+                        // setup a couple variables
                         $_link = get_the_permalink( );
                         $_pid = $post -> ID;
                     ?>
@@ -29,17 +35,21 @@ get_header();
                                         <?php echo $post -> post_title; ?>
                                     </h2>
                                     <div class="article-meta">
-                                        <time pubdate datetime="<?php echo get_the_date('c'); ?>" title="<?php echo get_the_date( ); ?>">
+                                        <time pubdate datetime="<?php echo get_the_date( 'c' ); ?>" title="<?php echo get_the_date( ); ?>">
                                             Posted On: <?php echo get_the_date( ); ?>
                                         </time>
                                         <dl class="article-categories">
                                             <dt>Categories</dt>
                                             <?php
-                                                $_cats = wp_get_post_terms( $_pid, 'gyo_json_art_cats' );
+
+                                                // get the categories
+                                                $_cats = wp_get_post_terms( $_pid, 'kp_json_art_cats' );
+
+                                                // loop them
                                                 foreach( $_cats as $_cat ) {
                                                     ?>
                                                     <dd class="article-category">
-                                                        <a href="<?php echo esc_url( get_term_link( $_cat, 'gyo_json_art_cats' ) ); ?>" title="<?php echo $_cat -> name; ?>"><?php echo $_cat -> name; ?></a>
+                                                        <a href="<?php echo esc_url( get_term_link( $_cat, 'kp_json_art_cats' ) ); ?>" title="<?php echo $_cat -> name; ?>"><?php echo $_cat -> name; ?></a>
                                                     </dd>
                                                     <?php
                                                 }
@@ -48,11 +58,15 @@ get_header();
                                         <dl class="article-tags">
                                             <dt>Tags</dt>
                                             <?php
-                                                $_tags = wp_get_post_terms( $_pid, 'gyo_json_art_tags' );
+
+                                                // get the tags
+                                                $_tags = wp_get_post_terms( $_pid, 'kp_json_art_tags' );
+
+                                                // loop them
                                                 foreach( $_tags as $_tag ) {
                                                     ?>
                                                     <dd class="article-tag">
-                                                        <a href="<?php echo esc_url( get_term_link( $_tag, 'gyo_json_art_tags' ) ); ?>" title="<?php echo $_tag -> name; ?>"><?php echo $_tag -> name; ?></a>
+                                                        <a href="<?php echo esc_url( get_term_link( $_tag, 'kp_json_art_tags' ) ); ?>" title="<?php echo $_tag -> name; ?>"><?php echo $_tag -> name; ?></a>
                                                     </dd>
                                                     <?php
                                                 }
@@ -62,7 +76,9 @@ get_header();
                                 </header>
                                 <section class="section article-content">
                                     <?php
-                                        echo apply_filters( 'the_content', $post -> post_content, 1 ); 
+
+                                        // echo out our article
+                                        _e( $post -> post_content ); 
                                     ?>
                                 </section>
                             </article>
@@ -75,6 +91,8 @@ get_header();
                         <ul class="pager">
                             <li class="previous text-left">
                                 <?php
+
+                                // get and render our previous post link
                                 $prev_post = get_previous_post( );
                                 if ( ! empty( $prev_post ) ) {
                                     echo '<a class="" href="' . esc_url( get_permalink( $prev_post -> ID ) ) . '" title="' . $prev_post -> post_title . '"><i class="fa fa-angle-double-left"></i> ';
@@ -84,6 +102,8 @@ get_header();
                             </li>
                             <li class="next text-right">
                                 <?php
+
+                                // get and render our next post link
                                 $next_post = get_next_post( );
                                 if ( ! empty( $next_post ) ) {
                                     echo '<a class="" href="' . esc_url( get_permalink( $next_post -> ID ) ) . '" title="' . $next_post -> post_title . '"><span class="post_title">' . substr( strip_tags( $next_post -> post_title ), 0, 30 ) . ' ...</span> ';
@@ -106,4 +126,4 @@ get_header();
 wp_reset_query( );
 
 // get footer
-get_footer();
+get_footer( );
