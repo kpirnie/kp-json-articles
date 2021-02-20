@@ -6,7 +6,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) || ! WP_UNINSTALL_PLUGIN ||
 	exit;
 }
 
-
 // We'll need our db global
 global $wpdb;
 

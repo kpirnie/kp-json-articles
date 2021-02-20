@@ -3,10 +3,10 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait KP_JA_PostTypes {
+class KP_JA_PostTypes {
 
     // add in our CPT
-    private function kp_ja_add_post_types( ) {
+    public function kp_ja_add_post_types( ) {
 		
 		// get the rewrite base for this
 		$_rewrite = ( get_option( 'kp_ja_option_name' )['kp_ja_json_permalink'] ) ?? 'our-articles';
@@ -14,7 +14,7 @@ trait KP_JA_PostTypes {
 		// setup some labels for our arguments
 		$labels = array( 'name' => 'KP JSON Articles', 
 						 'singular_name' => 'Article', 
-						 'menu_name' => 'KP JSON Articles', );
+						 'menu_name' => 'JSON Articles', );
 
 		// setup the arguments for the post type
 		$args = array( 'label' => '', 
@@ -26,7 +26,7 @@ trait KP_JA_PostTypes {
 			'show_ui' => true, 
 			'show_in_menu' => true, 
 			'menu_position' => 5, 
-			'menu_icon'  => 'dashicons-welcome-write-blog', 
+			'menu_icon'  => 'dashicons-clipboard', 
 			'show_in_admin_bar' => false, 
 			'show_in_nav_menus' => true, 
 			'can_export' => true, 

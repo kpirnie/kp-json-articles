@@ -3,10 +3,10 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait KP_JA_Taxonomies {
+class KP_JA_Taxonomies {
 
     // add in our custom taxonomies
-    private function kp_ja_add_taxonomies( ) {
+    public function kp_ja_add_taxonomies( ) {
 
         // get the rewrite base for these
 		$_cat_rewrite = ( empty( get_option( 'kp_ja_option_name' )['kp_ja_json_cat_permalink'] ) ) ? 'category' : get_option( 'kp_ja_option_name' )['kp_ja_json_cat_permalink'];
@@ -24,7 +24,7 @@ trait KP_JA_Taxonomies {
             'show_ui' => true,
             'show_in_menu' => false,
             'show_in_nav_menus' => false,
-        'show_admin_column' => false,
+            'show_admin_column' => true,
         ) );
 
         // flush the rewrite rules
@@ -42,7 +42,7 @@ trait KP_JA_Taxonomies {
             'show_ui' => true,
             'show_in_menu' => false,
             'show_in_nav_menus' => false,
-            'show_in_nav_menus' => false,
+            'show_admin_column' => true,
         ) );
 
         // flush our rewrites

@@ -3,10 +3,10 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait KP_JA_Permissions {
+class KP_JA_Permissions {
 
     // add in our permissions settings for this.
-    private function kp_ja_mod_permissions( ) {
+    public function kp_ja_mod_permissions( ) {
 
         // make sure some columns are dumped...
         add_filter( 'manage_edit-kp_json_art_columns', function ( $_cols ) {
@@ -106,7 +106,6 @@ trait KP_JA_Permissions {
             return $_actions;
                 
         }, 10, 2 );
-
 
     }
 
