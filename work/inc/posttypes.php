@@ -9,7 +9,7 @@ class KP_JA_PostTypes {
     public function kp_ja_add_post_types( ) {
 		
 		// get the rewrite base for this
-		$_rewrite = ( get_option( 'kp_ja_option_name' )['kp_ja_json_permalink'] ) ?? 'our-articles';
+		$_rewrite = ( get_ja_option( 'json_permalink' ) ) ?? 'our-articles';
 
 		// setup some labels for our arguments
 		$labels = array( 'name' => 'KP JSON Articles', 

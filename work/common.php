@@ -22,9 +22,6 @@ register_deactivation_hook( KPJA_PATH . '/kp-json-articles.php', function( ) {
     // de-register the CPT
     unregister_post_type( 'kp_json_art' );
 
-    // remove our settings
-    unregister_setting( 'kp_ja_option_group', 'kp_ja_option_name' );
-
 } );
 
 // let's make sure the plugin is activated
@@ -87,51 +84,6 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
 
     }, PHP_INT_MAX );
 
-    /*
-    // Fire Us Up
-    add_action( 'init', function( ) {
-
-        new class {
-            Use KP_JA_Settings, KP_JA_Processor, KP_JA_PostTypes, KP_JA_Taxonomies, KP_JA_Permissions,
-            KP_JA_Sidebar, KP_JA_Widgets, KP_JA_Shortcodes, KP_JA_Templating;
-            
-            public function __construct ( ) {
-
-                // add in our settings
-                $this -> kp_ja_add_settings( );
-
-                // add in our custom taxonomies
-                $this -> kp_ja_add_taxonomies( );
-
-                // add in our CPT
-                $this -> kp_ja_add_post_types( );
-
-                // add in our work processor
-                $this -> kp_ja_do_the_pull( );
-
-                // modify our permissions.  all we want for these articles is read-only access
-                // but we still need to be able to delete the categories/tags, and view the admin page
-                $this -> kp_ja_mod_permissions( );
-
-                // add in our template processing
-                $this -> kp_ja_add_templating( );          
-                
-                // add in our sidebar
-                $this -> kp_ja_add_sidebar( );
-
-                // create our widgets
-                $this -> kp_ja_add_widgets( );
-
-                // add in our shortcodes
-                $this -> kp_ja_add_shortcodes( );
-                
-            }
-            
-        };
-        
-    }, 0 );
-    */
-
     // after the theme is setup we can use it
     add_action( 'after_setup_theme', function( ) {
 
@@ -141,5 +93,42 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     
     }, ( PHP_INT_MAX - 1 ) );
 
+    // fired off after we save
+    add_filter( 'carbon_fields_theme_options_container_saved', function( ) {
+
+        // flush all rewrites
+        flush_rewrite_rules( );
+
+    } );
+    
+    // if this function does not exist
+    if( ! function_exists( 'get_ja_option' ) ) {
+
+        // get our options
+        function get_ja_option( string $_opt ) {
+
+            // get the option
+            return get_option( '_kp_ja_' . $_opt );
+
+        }
+
+    }
+
+    /*
+    // add in our work processor
+    $this -> kp_ja_do_the_pull( );
+
+    // add in our template processing
+    $this -> kp_ja_add_templating( );          
+    
+    // add in our sidebar
+    $this -> kp_ja_add_sidebar( );
+
+    // create our widgets
+    $this -> kp_ja_add_widgets( );
+
+    // add in our shortcodes
+    $this -> kp_ja_add_shortcodes( );
+    */
 
 }

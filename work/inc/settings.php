@@ -64,8 +64,8 @@ class KP_JA_Settings {
 		return array(
 
 			// endpoint url
-			Field::make( 'text', 'kp_ja_json_endpoint', __( 'JSON Endpoint' ) )
-				-> set_attributes( array( 'type' => 'url', 'placeholder' => 'http(s)://example.com/wp-json/' ) )
+			Field::make( 'text', 'kp_ja_json_endpoint', __( 'Site URL to Pull From' ) )
+				-> set_attributes( array( 'type' => 'url', 'placeholder' => 'http(s)://example.com/' ) )
 				-> set_required( true )
 				-> help_text( __( '<strong>NOTE: </strong>You will need to make sure your provider allows publicly accessing the Wordpress JSON API, in order for this to work.' ) ),
 		
@@ -92,7 +92,7 @@ class KP_JA_Settings {
 			
 			// article pull count
 			Field::make( 'text', 'kp_ja_article_count', __( 'Article Pull Count' ) )
-				-> set_attributes( array( 'type' => 'number' ) )
+				-> set_attributes( array( 'type' => 'number', 'max' => 100 ) )
 				-> set_default_value( 10 )
 				-> set_classes( 'kpja-half-field' )
 				-> help_text( __( '<strong>NOTE:</strong> If you are pulling more than 20 articles, wp-admin may timeout.  Please use the CLI instead: <code>wp kp_ja_sync run_sync</code><br /><strong>NOTE: </strong>Wordpress has imposed a limit of 100 articles.' ) ),

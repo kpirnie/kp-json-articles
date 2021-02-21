@@ -29,6 +29,27 @@ $wpdb -> query( $sql );
 $sql = "DELETE t, tt FROM {$t_table} t LEFT JOIN {$tt_table} tt ON (t.term_id = tt.term_id) WHERE tt.taxonomy IN ( 'kp_json_art_tags' );";
 $wpdb->query( $sql );
 
+// get all potential sites
+$_sites = get_sites( array( 'fields' => 'ids' ) );
+
+// loop over the sites
+foreach( $_sites as $_site_id ) {
+
+	// switch blog
+	switch_to_blog( $_site_id );
+
+	// setup the options table
+	$_options_table = $wpdb -> options;
+
+	// delete the settings
+	$sql = "DELETE FROM {$_options_table} WHERE `option_name` LIKE '%_kp_ja_%';";
+	$wpdb -> query( $sql );
+
+	// switch back to the originating blog
+	restore_current_blog( );
+
+}
+
 // un-register the category taxonomy
 unregister_taxonomy( 'kp_json_art_cats' );
 
@@ -37,6 +58,3 @@ unregister_taxonomy( 'kp_json_art_tags' );
 
 // de-register the CPT
 unregister_post_type( 'kp_json_art' );
-
-// remove our settings
-unregister_setting( 'kp_ja_option_group', 'kp_ja_option_name' );

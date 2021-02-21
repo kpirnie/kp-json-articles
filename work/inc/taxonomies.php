@@ -9,9 +9,9 @@ class KP_JA_Taxonomies {
     public function kp_ja_add_taxonomies( ) {
 
         // get the rewrite base for these
-		$_cat_rewrite = ( empty( get_option( 'kp_ja_option_name' )['kp_ja_json_cat_permalink'] ) ) ? 'category' : get_option( 'kp_ja_option_name' )['kp_ja_json_cat_permalink'];
-		$_tag_rewrite = ( empty( get_option( 'kp_ja_option_name' )['kp_ja_json_tag_permalink'] ) ) ? 'tag' : get_option( 'kp_ja_option_name' )['kp_ja_json_tag_permalink'];
-        $_rewrite = ( empty( get_option( 'kp_ja_option_name' )['kp_ja_json_permalink'] ) ) ? 'our-articles' : get_option( 'kp_ja_option_name' )['kp_ja_json_permalink'];
+		$_cat_rewrite = ( empty( get_ja_option( 'json_cat_permalink' ) ) ) ? 'category' : get_ja_option( 'json_cat_permalink' );
+		$_tag_rewrite = ( empty( get_ja_option( 'json_tag_permalink' ) ) ) ? 'tag' : get_ja_option( 'json_tag_permalink' );
+        $_rewrite = ( empty( get_ja_option( 'json_permalink' ) ) ) ? 'our-articles' : get_ja_option( 'json_permalink' );
         
         // categories
         register_taxonomy( 'kp_json_art_cats', 'kp_json_art', array(
