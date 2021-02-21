@@ -53,7 +53,9 @@ class KP_JA_Settings {
 			'manage_options', 
 			'kp_ja_art_sync',
 			function( ) {
-				_e( 'This is custom menu page.' );
+
+				// include the sync page
+				include_once( KPJA_PATH . '/work/sync.php' );
 			} ); 
 
 	}
