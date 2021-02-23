@@ -27,80 +27,6 @@ register_deactivation_hook( KPJA_PATH . '/kp-json-articles.php', function( ) {
 // let's make sure the plugin is activated
 if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
 
-    // Plugin Includes
-    foreach ( scandir( KPJA_PATH . '/work/inc' ) as $filename ) {
-
-        // gather the path
-        $path = KPJA_PATH . '/work/inc/' . $filename;
-        
-        // if what we found is indeed a file
-        if ( is_file( $path ) ) {
-
-            // include it
-            include_once ( $path );
-        }
-    }
-
-    // inject a custom jquery script to the admin only
-    add_action( 'admin_enqueue_scripts', function( $hook ) {
-
-        // enqueue our custom script
-        wp_enqueue_script( 'kp_ja_script', KPJA_PATH . '/work/custom.js' );
-
-    } );
-
-    // fire up the admin pages
-    add_action( 'carbon_fields_register_fields', function( ) {
-
-        // add in our admin pages
-        $_admin = new KP_JA_Settings( );
-        $_admin -> kp_ja_add_admin_pages( );
-
-    }, PHP_INT_MAX );
-
-    // fire up everything else
-    add_action( 'init', function( ) {
-
-        // pull in the taxonomy creation
-        $_tax = new KP_JA_Taxonomies( );
-        $_tax -> kp_ja_add_taxonomies( );
-
-        // pull in the custom post type
-        $_pt = new KP_JA_PostTypes( );
-        $_pt -> kp_ja_add_post_types( );
-
-        // post type permissions
-        $_perms = new KP_JA_Permissions( );
-        $_perms -> kp_ja_mod_permissions( );
-
-    }, PHP_INT_MAX );
-
-    // add the sync menu page
-    add_action( 'admin_menu', function( ) {
-
-        // add in our admin pages
-        $_sync = new KP_JA_Settings( );
-        $_sync -> kp_ja_add_sync_page( );
-
-    }, PHP_INT_MAX );
-
-    // after the theme is setup we can use it
-    add_action( 'after_setup_theme', function( ) {
-
-        // require the package
-        require_once( KPJA_PATH . '/vendor/autoload.php' );
-        \Carbon_Fields\Carbon_Fields::boot( );
-    
-    }, ( PHP_INT_MAX - 1 ) );
-
-    // fired off after we save
-    add_filter( 'carbon_fields_theme_options_container_saved', function( ) {
-
-        // flush all rewrites
-        flush_rewrite_rules( );
-
-    } );
-    
     // if this function does not exist
     if( ! function_exists( 'get_ja_option' ) ) {
 
@@ -111,6 +37,100 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
             return get_option( '_kp_ja_' . $_opt );
 
         }
+
+    }
+
+    // setup our autoload
+    spl_autoload_register( function( $_cls ) {
+
+        // reformat the class name to match the file name for inclusion
+        $_class = strtolower( str_ireplace( '_', '-', $_cls ) );
+
+        // check if we're in CLI or not
+        if( defined( 'WP_CLI' ) ) {
+
+            // we are, so let's pull the CLI classes
+            //$_path = KPJA_PATH . '/cli/work/' . $_class . '.php';
+        } else {
+
+            // we're not, so let's pull the non-cli classes
+            $_path = KPJA_PATH . '/work/inc/' . $_class . '.php';
+        }
+
+        // if the file exists
+        if( file_exists( $_path ) ) {
+
+            // include it once
+            include_once( $_path );
+        }
+
+    } );    
+
+    // if we are not in the CLI
+    if( ! defined( 'WP_CLI' ) ) {
+
+        // inject a custom jquery script to the admin only
+        add_action( 'admin_enqueue_scripts', function( $hook ) {
+
+            // enqueue our custom script
+            wp_enqueue_script( 'kp_ja_script', KPJA_PATH . '/work/custom.js' );
+
+        } );
+
+        // fire up the admin pages
+        add_action( 'carbon_fields_register_fields', function( ) {
+
+            // add in our admin pages
+            $_admin = new KP_JA_Settings( );
+            $_admin -> kp_ja_add_admin_pages( );
+
+        }, PHP_INT_MAX );
+
+        // fire up everything else
+        add_action( 'init', function( ) {
+
+            // pull in the taxonomy creation
+            $_tax = new KP_JA_Taxonomies( );
+            $_tax -> kp_ja_add_taxonomies( );
+
+            // pull in the custom post type
+            $_pt = new KP_JA_PostTypes( );
+            $_pt -> kp_ja_add_post_types( );
+
+            // post type permissions
+            $_perms = new KP_JA_Permissions( );
+            $_perms -> kp_ja_mod_permissions( );
+
+            // create our sidebar
+            $_sidebar = new KP_JA_Sidebar( );
+            $_sidebar -> kp_ja_add_sidebar( );
+
+        }, PHP_INT_MAX );
+
+        // after the theme is setup we can use it
+        add_action( 'after_setup_theme', function( ) {
+
+            // require the package
+            require_once( KPJA_PATH . '/vendor/autoload.php' );
+            \Carbon_Fields\Carbon_Fields::boot( );
+
+            // create our widgets
+            $_widget = new KP_JA_Widgets( );
+            $_widget -> kp_ja_add_widgets( );
+        
+        }, ( PHP_INT_MAX - 1 ) );
+
+        // fired off after we save
+        add_filter( 'carbon_fields_theme_options_container_saved', function( ) {
+
+            // flush all rewrites
+            flush_rewrite_rules( );
+
+        } );
+    
+    } else {
+
+        // we are in the CLI
 
     }
 

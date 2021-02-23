@@ -2,17 +2,17 @@
     "packages": [
         {
             "name": "htmlburger/carbon-fields",
-            "version": "v3.2.1",
-            "version_normalized": "3.2.1.0",
+            "version": "v3.2.2",
+            "version_normalized": "3.2.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/htmlburger/carbon-fields.git",
-                "reference": "cd772f1c6c002207eed71f98a8c54ad9403d5644"
+                "reference": "00939dc6aa8594b8c94ae9ff4ce66141a2abde14"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/htmlburger/carbon-fields/zipball/cd772f1c6c002207eed71f98a8c54ad9403d5644",
-                "reference": "cd772f1c6c002207eed71f98a8c54ad9403d5644",
+                "url": "https://api.github.com/repos/htmlburger/carbon-fields/zipball/00939dc6aa8594b8c94ae9ff4ce66141a2abde14",
+                "reference": "00939dc6aa8594b8c94ae9ff4ce66141a2abde14",
                 "shasum": ""
             },
             "require": {
@@ -22,7 +22,7 @@
                 "mockery/mockery": "^0.9.7",
                 "phpunit/phpunit": "~4.8"
             },
-            "time": "2020-11-05T17:10:48+00:00",
+            "time": "2021-02-23T10:21:00+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {

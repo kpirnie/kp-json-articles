@@ -14,11 +14,19 @@ class KP_JA_Settings {
 
 		// create the settings page
 		Container::make( 'theme_options', __( 'JSON Articles Settings' ) )
-			-> set_page_menu_title( 'Settings' )
+			-> set_page_menu_title( __( 'Settings' ) )
 			-> set_page_file( 'kpja_settings' )
 			-> set_page_parent( 'edit.php?post_type=kp_json_art' )
 			-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
 			-> add_fields( $this -> kp_ja_add_settings( ) );
+
+		// create the sync page
+		Container::make( 'theme_options', __( 'JSON Article Sync' ) )
+			-> set_page_menu_title( __( 'Article Sync' ) )
+			-> set_page_file( 'kpja_sync' )
+			-> set_page_parent( 'edit.php?post_type=kp_json_art' )
+			-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
+			-> add_fields( $this -> kp_ja_add_sync_options( ) );
 
 		// hook into the current screen and change the settings button
         add_action( 'current_screen', function( ) { 
@@ -27,7 +35,7 @@ class KP_JA_Settings {
             global $current_screen;
 
 			// if we're on the settings page
-			if( $current_screen -> base == 'kp_json_art_page_kpja_settings' ) {
+			if( $current_screen -> base == 'kp_json_art_page_kpja_settings' || $current_screen -> base == 'kp_json_art_page_kpja_sync' ) {
 
 				// change the save button content
 				add_action( 'admin_footer', function( ) {
@@ -36,27 +44,46 @@ class KP_JA_Settings {
 					echo '<script type="text/javascript">jQuery(".button-large").val("Update Your Settings");</script><style type="text/css">.kpja-half-field {width:50% !important; flex:none !important;}.kpja-third-field {width:33% !important; flex:none !important;}</style>';
 				} );
 
-
 			}
 
 		}, PHP_INT_MAX );
 
 	}
 
-	// add the sync page
-	public function kp_ja_add_sync_page( ) : void {
+	// add in the syncing options
+	private function kp_ja_add_sync_options( ) : array {
 
-		// add the sync page
-		add_submenu_page( 'edit.php?post_type=kp_json_art', 
-			__( 'Sync' ), 
-			__( 'Sync' ), 
-			'manage_options', 
-			'kp_ja_art_sync',
-			function( ) {
+		// return our fields
+		return array( 
 
-				// include the sync page
-				include_once( KPJA_PATH . '/work/sync.php' );
-			} ); 
+			// How often should we sync
+			Field::make( 'text', 'kp_ja_article_sync_number', __( 'How often should we sync?' ) )
+				-> set_attributes( array( 'type' => 'number' ) )
+				-> set_default_value( 10 )
+				-> set_classes( 'kpja-half-field' ),
+
+			// Sync span
+			Field::make( 'select', 'kp_ja_article_sync_span', __( 'Sync Span' ) )
+				-> set_options(
+					array(
+						1 => 'Hours',
+						2 => 'Days',
+						3 => 'Weeks',
+						4 => 'Months',
+					)
+				)
+				-> set_default_value( 2 )
+				-> set_classes( 'kpja-half-field' ),
+
+			// message field
+			Field::make( 'html', 'kp_ja_sync_message', __( 'Information' ) )
+				-> set_html( function( ) {
+
+					// include the sync info
+					return file_get_contents( KPJA_PATH . '/work/sync-info.php' );
+				} ),
+
+		);
 
 	}
 

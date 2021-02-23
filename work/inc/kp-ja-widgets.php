@@ -2,10 +2,10 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait KP_JA_Widgets {
+class KP_JA_Widgets {
 
 	// add in a few custom widgets
-	private function kp_ja_add_widgets( ) {
+	public function kp_ja_add_widgets( ) {
 
 		// register our widgets
 		register_widget( 'KP_JA_Cat_Widget' );

@@ -30,7 +30,7 @@ private static $installed = array (
     'aliases' => 
     array (
     ),
-    'reference' => '4b613582ce5b8c5bef08b7a4a5d5cb17739c6ec0',
+    'reference' => '4a5e10743615b2a94f8d39f886d179df5c5b61c2',
     'name' => '__root__',
   ),
   'versions' => 
@@ -42,16 +42,16 @@ private static $installed = array (
       'aliases' => 
       array (
       ),
-      'reference' => '4b613582ce5b8c5bef08b7a4a5d5cb17739c6ec0',
+      'reference' => '4a5e10743615b2a94f8d39f886d179df5c5b61c2',
     ),
     'htmlburger/carbon-fields' => 
     array (
-      'pretty_version' => 'v3.2.1',
-      'version' => '3.2.1.0',
+      'pretty_version' => 'v3.2.2',
+      'version' => '3.2.2.0',
       'aliases' => 
       array (
       ),
-      'reference' => 'cd772f1c6c002207eed71f98a8c54ad9403d5644',
+      'reference' => '00939dc6aa8594b8c94ae9ff4ce66141a2abde14',
     ),
   ),
 );

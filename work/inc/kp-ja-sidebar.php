@@ -3,10 +3,10 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait KP_JA_Sidebar {
+class KP_JA_Sidebar {
 
     // add in our sidebar
-    private function kp_ja_add_sidebar( ) {
+    public function kp_ja_add_sidebar( ) {
 
         // register our sidebar
         register_sidebar(
