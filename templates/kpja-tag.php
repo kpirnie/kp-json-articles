@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 get_header( );
 
 // pull our setting for the number of articles to display per page
-$_art_per_age = ( empty( get_option( 'kp_ja_option_name' )['kp_ja_article_display_count'] ) ) ? 5 : get_option( 'kp_ja_option_name' )['kp_ja_article_display_count'];
+$_art_per_age = ( empty( get_ja_option( 'article_display_count' ) ) ) ? 5 : get_ja_option( 'article_display_count' );
 
 // get the category we are in
 $cur_cat = get_queried_object( );

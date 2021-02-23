@@ -1,25 +1,65 @@
 jQuery( document ).ready( function( ) { 
 
-    // for each sync link
-    jQuery( 'a[href*="art_sync"]').each( function( ) {
+    // manual sync button click
+    jQuery( '.kpja-sync-button' ).on( 'click', function( _e ) {
 
-        // on clicking it...
-        jQuery( this ).on( 'click', function( e ) {  
+        // prevent he default behavior
+        _e.preventDefault( );
 
-            // prevent the default action
-            e.preventDefault( );
-            
-            // popup a confirmation message
-            var _r = confirm( "This may take some time, please have patience!" );
+        // the message containner
+        var _msg = jQuery( '.kpja-sync-message' );
 
-            // if it's acceptable to the end user
-            if ( _r == true )   {  
+        // setup our ajax settings
+        var _set = {
+            url: kp_ja_ao.ajax_url,
+            type: 'get',
+            data: {
+                action: 'kp_ja_manual_sync',
+                syncing: true
+            },
+            beforeSend: function( ) {
 
-                // redirect to where it is we're going according to the link clicked
-                window.location = jQuery( this ).attr( 'href' );
-            }
+                // slide down the message container and show "Please wait"
+                _msg.slideDown( 'fast', function( ) {
 
-        } );
+                    // show a please hold message
+                    _msg.html( '<p>&nbsp;</p><div class="notice notice-success"><p>Please hold...</p></div>' );
+
+                } );
+            },
+            success: function( response ) {
+
+                // just in case the Hold message shows too quick
+                setTimeout( function( ) { 
+
+                    // throw a response message
+                    _msg.html( '<p>&nbsp;</p><div class="notice notice-success"><p>Your sync has successfully completed.</p></div>' );
+
+                 }, 2000);
+
+            },
+            complete: function( ) {
+
+                // in case this happens too fast, delay a couple seconds
+                setTimeout(function( ) { 
+
+                    // just slide it up
+                    _msg.slideUp( 'fast' );
+
+                 }, 5000);
+
+            },
+            error: function( jqXHR, textStatus, errorThrown ) {
+
+                // throw a message error in there
+		        _msg.html( '<p>&nbsp;</p><div class="notice notice-error"><h4>There was an error testing your settings</h4><p>' + errorThrown + '</p></div>' );
+
+            },
+        }
+
+        // post the data to our ajaxon functionality
+        jQuery.ajax( _set );     
+
 
     } );
 

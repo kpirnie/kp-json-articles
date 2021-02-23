@@ -40,6 +40,9 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
 
     }
 
+    // add the actual command
+    // WP_CLI::add_command( 'kp_ja sync', 'KP_JA_Sync' );
+
     // setup our autoload
     spl_autoload_register( function( $_cls ) {
 
@@ -73,9 +76,24 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
         add_action( 'admin_enqueue_scripts', function( $hook ) {
 
             // enqueue our custom script
-            wp_enqueue_script( 'kp_ja_script', KPJA_PATH . '/work/custom.js' );
+            wp_enqueue_script( 'kp_ja_script', plugin_dir_url( KPJA_DIRNAME . '/' . KPJA_FILENAME ) . '/work/custom.js', array( 'jquery' ) );
+
+            // localize our ajax
+            wp_localize_script( 'kp_ja_script', 'kp_ja_ao', array( 'ajax_url' => admin_url( 'admin-ajax.php' ), ) );
 
         } );
+
+        // now add in our ajaxian hook
+        add_action( 'wp_ajax_kp_ja_manual_sync', function( ) {
+
+            // include our sync class
+            include_once( KPJA_PATH . '/sync/kp-ja-sync.php' );
+
+            // fire it up
+            $_sync = new KP_JA_Sync( );
+            $_sync -> run_sync( );
+
+        }, PHP_INT_MAX );
 
         // fire up the admin pages
         add_action( 'carbon_fields_register_fields', function( ) {
@@ -120,6 +138,15 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
         
         }, ( PHP_INT_MAX - 1 ) );
 
+        // on wp
+        add_action( 'wp', function( ) {
+
+            // fire up the templating
+            $_template = new KP_JA_Templating( );
+            $_template -> kp_ja_add_templating( );
+
+        }, PHP_INT_MAX );
+
         // fired off after we save
         add_filter( 'carbon_fields_theme_options_container_saved', function( ) {
 
@@ -133,22 +160,5 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
         // we are in the CLI
 
     }
-
-    /*
-    // add in our work processor
-    $this -> kp_ja_do_the_pull( );
-
-    // add in our template processing
-    $this -> kp_ja_add_templating( );          
-    
-    // add in our sidebar
-    $this -> kp_ja_add_sidebar( );
-
-    // create our widgets
-    $this -> kp_ja_add_widgets( );
-
-    // add in our shortcodes
-    $this -> kp_ja_add_shortcodes( );
-    */
 
 }

@@ -3,23 +3,8 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-// let's see if we're syncing via wp-admin or CLI
-$_sync = filter_var( ( $_GET['kp_ja_art_sync'] ) ?? false, FILTER_VALIDATE_BOOLEAN );
-
-// if we're not in wp-admin, check if its CLI
-if( ! $_sync ) {
-
-    // we also don't want to allow any other access than WP CLI to this
-    if ( ! defined( 'WP_CLI' ) || ! WP_CLI || ! class_exists( '\WP_CLI' ) ) {
-
-        // we aren't CLI, so we do nothing
-        return;
-    }
-
-}
-
 // build us a class to use for syncing the articles, make sure it extends the CLI class
-class KP_JA_CLI_Sync {
+class KP_JA_Sync {
 
     // run the sync
     public function run_sync( ) {
@@ -45,7 +30,7 @@ class KP_JA_CLI_Sync {
         @ini_set( 'max_execution_time', 300 );
 
         // make sure we are going to sync
-        $_sync = filter_var( ( $_GET['kp_ja_art_sync'] ) ?? false, FILTER_VALIDATE_BOOLEAN );
+        $_sync = filter_var( ( $_GET['syncing'] ) ?? false, FILTER_VALIDATE_BOOLEAN );
 
         // if we're in the CLI, we just need to set the _sync flag to true
         if ( defined( 'WP_CLI' ) || class_exists( '\WP_CLI' ) ) {
@@ -58,11 +43,8 @@ class KP_JA_CLI_Sync {
             // clean up everything first
             $this -> kp_ja_clean_up( );
 
-            // get the options
-            $_options = get_option( 'kp_ja_option_name' );
-
             // get our options
-            $_site_to_pull_from = ( $_options['kp_ja_json_endpoint'] ) ?? get_site_url( );
+            $_site_to_pull_from = ( get_ja_option( 'json_endpoint' ) ) ?? get_site_url( );
             
             // get our endpoints
             $_posts_endpoint = $_site_to_pull_from . '/wp-json/wp/v2/posts';
@@ -71,10 +53,10 @@ class KP_JA_CLI_Sync {
             $_dates_endpoint = $_site_to_pull_from . '/wp-json/wp/v2/tags';
 
             // now get the rest of our settings
-            $_how_many = ( $_options['kp_ja_article_count'] ) ?? 20;
-            $_categories = ( $_options['kp_ja_article_specific_cats'] ) ?? null;
-            $_tags = ( $_options['kp_ja_article_specific_tags'] ) ?? null;
-            $_date_range = ( $_options['kp_ja_article_specific_dates'] ) ?? null;
+            $_how_many = ( get_ja_option( 'article_count' ) ) ?? 20;
+            $_categories = ( get_ja_option( 'article_specific_cats' ) ) ?? null;
+            $_tags = ( get_ja_option( 'article_specific_tags' ) ) ?? null;
+            $_date_range = ( get_ja_option( 'article_specific_dates' ) ) ?? null;
 
             // some needed holders ;)
             $_qry = array( );
@@ -201,7 +183,7 @@ class KP_JA_CLI_Sync {
         $this -> create_tags( $_pid, $_post -> tags, $_tag_ep );
 
         // site to get from
-        $_site_to_pull_from = ( $_options['kp_ja_json_endpoint'] ) ?? get_site_url( );
+        $_site_to_pull_from = ( get_ja_option( 'json_endpoint' ) ) ?? get_site_url( );
 
         // now get the post image, either the normal attachment, or ACF
         if( $_post -> featured_media > 0 ) {
@@ -537,13 +519,5 @@ class KP_JA_CLI_Sync {
         // format our date range
         return date('Y-m-d', strtotime( date( 'Y-d-m', strtotime( '01/' . $_str ) ) ) );
     }
-
-}
-
-// we really don't need the command if we're doing this from wp-admin
-if( ! $_sync ) {
-
-    // add the actual command
-    WP_CLI::add_command( 'kp_ja_sync', 'KP_JA_CLI_Sync' );
 
 }
