@@ -23,7 +23,7 @@ jQuery( document ).ready( function( ) {
                 _msg.slideDown( 'fast', function( ) {
 
                     // show a please hold message
-                    _msg.html( '<p>&nbsp;</p><div class="notice notice-success"><p>Please hold...</p></div>' );
+                    _msg.html( '<p>&nbsp;</p><div class="notice notice-success"><p>Please hold... <img src="/wp-admin/images/loading.gif" alt="Please hold" /></p></div>' );
 
                 } );
             },
@@ -52,7 +52,7 @@ jQuery( document ).ready( function( ) {
             error: function( jqXHR, textStatus, errorThrown ) {
 
                 // throw a message error in there
-		        _msg.html( '<p>&nbsp;</p><div class="notice notice-error"><h4>There was an error testing your settings</h4><p>' + errorThrown + '</p></div>' );
+		        _msg.html( '<p>&nbsp;</p><div class="notice notice-error"><h4>There was an error syncing your articles</h4><p>' + errorThrown + '</p></div>' );
 
             },
         }

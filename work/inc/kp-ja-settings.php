@@ -56,24 +56,10 @@ class KP_JA_Settings {
 		// return our fields
 		return array( 
 
-			// How often should we sync
-			Field::make( 'text', 'kp_ja_article_sync_number', __( 'How often should we sync?' ) )
-				-> set_attributes( array( 'type' => 'number' ) )
-				-> set_default_value( 10 )
-				-> set_classes( 'kpja-half-field' ),
-
 			// Sync span
 			Field::make( 'select', 'kp_ja_article_sync_span', __( 'Sync Span' ) )
-				-> set_options(
-					array(
-						1 => 'Hours',
-						2 => 'Days',
-						3 => 'Weeks',
-						4 => 'Months',
-					)
-				)
-				-> set_default_value( 2 )
-				-> set_classes( 'kpja-half-field' ),
+				-> set_options( $this -> kp_ja_schedules( ) )
+				-> set_default_value( 'weekly' ),
 
 			// message field
 			Field::make( 'html', 'kp_ja_sync_message', __( 'Information' ) )
@@ -84,6 +70,27 @@ class KP_JA_Settings {
 				} ),
 
 		);
+
+	}
+
+	// return the built-in cron schedules
+	protected function kp_ja_schedules( ) : array {
+
+		// get the schedules
+		$_sched = wp_get_schedules( );
+
+		// setup our returnable array
+		$_ret = array( );
+
+		// loop over the schedules
+		foreach( $_sched as $_k => $_v ) {
+
+			// populate the returnable array
+			$_ret[ $_k ] = $_v[ 'display' ];
+		}
+
+		// return the array
+		return $_ret;
 
 	}
 

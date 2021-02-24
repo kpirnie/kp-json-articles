@@ -11,15 +11,23 @@ class KP_JA_Sync {
 
         // show this only if we're syncing via CLI
         if ( defined( 'WP_CLI' ) || class_exists( '\WP_CLI' ) ) {
-            echo "\nPulling your articles.  This may take a bit...\n";
+            WP_CLI::warning( __( "Pulling your articles.  This may take a bit..." ) );
         }
 
-        // run the sync
-        $this -> do_the_pull( );
+        // try to run the pull
+        try{
+
+            // run the sync
+            $this -> do_the_pull( );
+        } catch( Exception $e ) {
+
+            // there was an issue
+            WP_CLI::error( __( "There was an issue pulling your articles: " . $e -> getMessage( ) ) );
+        }
 
         // show this only if we're syncing via CLI
         if ( defined( 'WP_CLI' ) || class_exists( '\WP_CLI' ) ) {
-            echo "\nAll set!\n";
+            WP_CLI::success( __( "All set.  Your articles have been synced." ) );
         }
     }
 
@@ -349,7 +357,7 @@ class KP_JA_Sync {
 
             // get the current categories
             $_cur_cats = get_terms( array( 'taxonomy' => 'kp_json_art_cats', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
-            
+
             // if there's nothing returned
             if( ! $_cur_cats ) {
 
