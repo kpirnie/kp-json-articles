@@ -1,0 +1,56 @@
+=== KP JSON Articles ===
+Contributors: kevp75
+Donate link: https://paypal.me/getyou
+Tags: remote articles, json, json articles, remote posts, remote blog
+Requires at least: 5.5
+Tested up to: 5.6.2
+Requires PHP: 7.2
+Stable tag: 0.1.91
+License: GPLv3
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+
+== Description ==
+KP JSON Articles pulls in articles from another wordpress site through the normal json endpoints, it then parses the categories, tags, and attempts to pull the media.  You can change the permalinks for each, create a sidebar and add widgets to existing sidebars.
+
+== Features ==
+1. Ability to pull blog articles from another Wordpress website, that has the JSON API enabled.
+2. Creates or Updates posts, categories, tags, and tries to create the media for the posts
+3. Configurable and filterable by category, tag, or date range of articles to pull.
+4. Configurable permalinks
+5. Number of articles to pull (max 100, this is a Wordpress JSON API limit)
+6. Manual, cron, and cli based syncing.
+    1. I would not recommend manual syncing for anything over 20 pullable articles
+7. Includes basic templates
+    1. To use them, simply copy the files in this plugins "templates/" directory to your theme's root directory and make your modifications.
+8. Documentation and Usage in WP Admin
+
+== Installation ==
+1. Download the plugin, unzip it, and upload to your sites `/wp-content/plugins/` directory
+    1. You can also upload it directly to your Plugins admin
+2. Activate the plugin through the 'Plugins' menu in WordPress
+
+== Frequently Asked Questions ==
+= Why would I need this plugin? =
+
+I personally had a use case where I created my articles in my support website, but wanted to display them in my personal website, so I developed this plugin to handle it.
+
+= Can I remove the "Original Article" link? =
+
+No.  At this time we have no plans to create an option for that either.
+
+= Can I edit the posts/categories/tags? =
+
+No.  We do this to keep the originality of the posts.
+
+= Can I use my own templates? =
+
+Absolutely.  Check the plugins "templates/" directory, and copy the files to your theme.  You can make your modifications there.
+
+== Screenshots ==
+1. Main Settings
+2. Sync Settings
+3. Articles
+
+== Changelog ==
+= 0.1.91 =
+* First public release

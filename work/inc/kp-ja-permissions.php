@@ -107,6 +107,14 @@ class KP_JA_Permissions {
                 
         }, 10, 2 );
 
+        // try to remove the bulk actions
+        add_filter( 'bulk_actions-edit-kp_json_art', function( $_actions ) {
+
+            // return an empty array
+            return array( );
+
+        } );
+
     }
 
 }

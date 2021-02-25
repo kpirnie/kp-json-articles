@@ -28,6 +28,14 @@ class KP_JA_Settings {
 			-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
 			-> add_fields( $this -> kp_ja_add_sync_options( ) );
 
+		// create the documentation page
+		Container::make( 'theme_options', __( 'JSON Article Sync Documentation' ) )
+			-> set_page_menu_title( __( 'Documentation' ) )
+			-> set_page_file( 'kpja_documentation' )
+			-> set_page_parent( 'edit.php?post_type=kp_json_art' )
+			-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
+			-> add_fields( $this -> kp_ja_add_documentation( ) );
+
 		// hook into the current screen and change the settings button
         add_action( 'current_screen', function( ) { 
 
@@ -46,7 +54,36 @@ class KP_JA_Settings {
 
 			}
 
+			// if we're on the documentation page
+			if( $current_screen -> base == 'kp_json_art_page_kpja_documentation' ) {
+
+				// remove the metabox
+				add_action( 'admin_footer', function( ) {
+
+					// utilize jquery to replace the text in the button
+					echo '<script type="text/javascript">jQuery("#postbox-container-1").remove( );</script><style type="text/css">.columns-2 {margin-right:0px !important;}</style>';
+				} );
+
+			}
+
 		}, PHP_INT_MAX );
+
+	}
+
+	// pull in the documentation file
+	private function kp_ja_add_documentation( ) : array {
+
+		// return the field
+		return array(
+
+			// message field
+			Field::make( 'html', 'kp_ja_doc', __( '' ) )
+				-> set_html( function( ) {
+
+					// include the sync info
+					return file_get_contents( KPJA_PATH . '/work/doc.php' );
+				} ),
+		);
 
 	}
 

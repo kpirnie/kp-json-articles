@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
 /*
 Plugin Name:  KP JSON Articles
-Plugin URI:   https://kevinpirnie
+Plugin URI:   https://kevinpirnie.com
 Description:  KP JSON Articles pulls in articles from another wordpress site based on the json endpoint configured
 Version:      0.1.91
 Author:       Kevin C Pirnie
