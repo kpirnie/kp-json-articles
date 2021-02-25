@@ -9,7 +9,6 @@ Plugin URI:   https://kevinpirnie.com
 Description:  KP JSON Articles pulls in articles from another wordpress site based on the json endpoint configured
 Version:      0.1.91
 Author:       Kevin C Pirnie
-Author URI:   https://kevinpirnie.com
 License:      GPLv3
 License URI:  https://www.gnu.org/licenses/gpl-3.0.html
 */

@@ -2,7 +2,7 @@
 Contributors: kevp75
 Donate link: https://paypal.me/getyou
 Tags: remote articles, json, json articles, remote posts, remote blog
-Requires at least: 5.5
+Requires at least: 5.0
 Tested up to: 5.6.2
 Requires PHP: 7.2
 Stable tag: 0.1.91
@@ -13,7 +13,8 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 KP JSON Articles pulls in articles from another wordpress site through the normal json endpoints, it then parses the categories, tags, and attempts to pull the media.  You can change the permalinks for each, create a sidebar and add widgets to existing sidebars.
 
 == Features ==
-1. Ability to pull blog articles from another Wordpress website, that has the JSON API enabled.
+1. Ability to pull blog articles from another Wordpress website
+    1. Configured site must have the JSON API enabled.
 2. Creates or Updates posts, categories, tags, and tries to create the media for the posts
 3. Configurable and filterable by category, tag, or date range of articles to pull.
 4. Configurable permalinks
@@ -36,7 +37,7 @@ I personally had a use case where I created my articles in my support website, b
 
 = Can I remove the "Original Article" link? =
 
-No.  At this time we have no plans to create an option for that either.
+No.  At this time we have no plans to create an option for that either.  Keep credit where credit is due.
 
 = Can I edit the posts/categories/tags? =
 
