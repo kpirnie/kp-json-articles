@@ -51,11 +51,11 @@ $_qry = new WP_Query( array( 'post_type' => 'kp_json_art', 'posts_per_page' => $
                             <article class="row clearfix">
                                 <header class="article-header">
                                     <h2 class="article-title">
-                                        <a href="<?php echo $_link; ?>" title="<?php echo $post -> post_title; ?>"><?php echo $post -> post_title; ?></a>
+                                        <a href="<?php _e( $_link ); ?>" title="<?php _e( $post -> post_title ); ?>"><?php _e( $post -> post_title ); ?></a>
                                     </h2>
                                     <div class="article-meta">
-                                        <time pubdate datetime="<?php echo get_the_date('c'); ?>" title="<?php echo get_the_date( ); ?>">
-                                            Posted On: <?php echo get_the_date( ); ?>
+                                        <time pubdate datetime="<?php _e( get_the_date( 'c' ) ); ?>" title="<?php _e( get_the_date( ) ); ?>">
+                                            Posted On: <?php _e( get_the_date( ) ); ?>
                                         </time>
                                         <dl class="article-categories">
                                             <dt>Categories</dt>
@@ -68,7 +68,7 @@ $_qry = new WP_Query( array( 'post_type' => 'kp_json_art', 'posts_per_page' => $
                                                 foreach( $_cats as $_cat ) {
                                                     ?>
                                                     <dd class="article-category">
-                                                        <a href="<?php echo esc_url( get_term_link( $_cat, 'kp_json_art_cats' ) ); ?>" title="<?php echo $_cat -> name; ?>"><?php echo $_cat -> name; ?></a>
+                                                        <a href="<?php _e( get_term_link( $_cat, 'kp_json_art_cats' ) ); ?>" title="<?php _e( $_cat -> name ); ?>"><?php _e( $_cat -> name ); ?></a>
                                                     </dd>
                                                     <?php
                                                 }
@@ -85,7 +85,7 @@ $_qry = new WP_Query( array( 'post_type' => 'kp_json_art', 'posts_per_page' => $
                                                 foreach( $_tags as $_tag ) {
                                                     ?>
                                                     <dd class="article-tag">
-                                                        <a href="<?php echo esc_url( get_term_link( $_tag, 'kp_json_art_tags' ) ); ?>" title="<?php echo $_tag -> name; ?>"><?php echo $_tag -> name; ?></a>
+                                                        <a href="<?php _e( get_term_link( $_tag, 'kp_json_art_tags' ) ); ?>" title="<?php _e( $_tag -> name ); ?>"><?php _e( $_tag -> name ); ?></a>
                                                     </dd>
                                                     <?php
                                                 }
@@ -99,7 +99,7 @@ $_qry = new WP_Query( array( 'post_type' => 'kp_json_art', 'posts_per_page' => $
                                         // create an excerpt and render
                                         _e( wp_trim_words( $post -> post_content, 25 ) ); 
                                     ?>
-                                    <a href="<?php echo $_link; ?>" title="<?php echo $post -> post_title; ?>" class="btn btn-primary">Read More</a>
+                                    <a href="<?php _e( $_link ); ?>" title="<?php _e( $post -> post_title ); ?>" class="btn btn-primary">Read More</a>
                                 </section>
                             </article>
                         </div> 

@@ -145,7 +145,7 @@ class KP_JA_Sync {
     protected function create_the_post( $_post, $_cat_ep, $_tag_ep ) {
 
         // setup a string to inject... we want to give credit where it is due
-        $_credits = '<blockquote class="">Original Article: <a href="' . $_post -> link . '" target="_blank">' . $_post -> link . '</a></blockquote>';
+        $_credits = '<blockquote class="">Original Article: <a href="' . esc_url( $_post -> link ) . '" target="_blank" title="' . __( sanitize_text_field( $_post -> title -> rendered ) ) . '">' . esc_url( $_post -> link ) . '</a></blockquote>';
         
         // build up our arguments to save
         $_args = array(
@@ -193,7 +193,7 @@ class KP_JA_Sync {
         // site to get from
         $_site_to_pull_from = ( get_ja_option( 'json_endpoint' ) ) ?? get_site_url( );
 
-        // now get the post image, either the normal attachment, or ACF
+        // now get the post image
         if( $_post -> featured_media > 0 ) {
 
             // create the full endpoint
@@ -201,14 +201,6 @@ class KP_JA_Sync {
             
             // there is a featured image, pull it and save it to the post
             $this -> create_post_media( $_pid, $_img_endpoint, false );
-
-        } else {
-
-            // create the full endopoint
-            $_img_endpoint = $_site_to_pull_from . '/wp-json/kp-api/v1/posts/acf/' . $_post -> id; 
-            
-            // there is a featured image, pull it and save it to the post
-            $this -> create_post_media( $_pid, $_img_endpoint, true );
 
         }
         
@@ -228,14 +220,10 @@ class KP_JA_Sync {
             $_data = json_decode( $_media['body'] );
         }
 
-        // check if it's an ACF field, if so, use the proper data
-        if( $_acf ) {
-            $_img_url = ( $_data -> post_image_0 ) ?? null;
-        } else {
-            $_img_url = ( $_data -> guid -> rendered ) ?? null;
-        }
+        // get the image url
+        $_img_url = ( $_data -> guid -> rendered ) ?? null;
         
-        // If the function is not available, require it.
+        // If the wordpress download_url function is not available, require it.
         if ( ! function_exists( 'download_url' ) ) {
             require_once ABSPATH . 'wp-admin/includes/file.php';
         }

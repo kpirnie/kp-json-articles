@@ -50,6 +50,7 @@ Absolutely.  Check the plugins "templates/" directory, and copy the files to you
 1. Main Settings
 2. Sync Settings
 3. Articles
+4. Sync WP Cron Job
 
 == Changelog ==
 = 0.1.91 =

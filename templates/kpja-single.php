@@ -35,8 +35,8 @@ get_header( );
                                         <?php echo $post -> post_title; ?>
                                     </h2>
                                     <div class="article-meta">
-                                        <time pubdate datetime="<?php echo get_the_date( 'c' ); ?>" title="<?php echo get_the_date( ); ?>">
-                                            Posted On: <?php echo get_the_date( ); ?>
+                                        <time pubdate datetime="<?php _e( get_the_date( 'c' ) ); ?>" title="<?php _e( get_the_date( ) ); ?>">
+                                            Posted On: <?php _e( get_the_date( ) ); ?>
                                         </time>
                                         <dl class="article-categories">
                                             <dt>Categories</dt>
@@ -49,7 +49,7 @@ get_header( );
                                                 foreach( $_cats as $_cat ) {
                                                     ?>
                                                     <dd class="article-category">
-                                                        <a href="<?php echo esc_url( get_term_link( $_cat, 'kp_json_art_cats' ) ); ?>" title="<?php echo $_cat -> name; ?>"><?php echo $_cat -> name; ?></a>
+                                                        <a href="<?php _e( get_term_link( $_cat, 'kp_json_art_cats' ) ); ?>" title="<?php _e( $_cat -> name ); ?>"><?php _e( $_cat -> name ); ?></a>
                                                     </dd>
                                                     <?php
                                                 }
@@ -66,7 +66,7 @@ get_header( );
                                                 foreach( $_tags as $_tag ) {
                                                     ?>
                                                     <dd class="article-tag">
-                                                        <a href="<?php echo esc_url( get_term_link( $_tag, 'kp_json_art_tags' ) ); ?>" title="<?php echo $_tag -> name; ?>"><?php echo $_tag -> name; ?></a>
+                                                        <a href="<?php _e( get_term_link( $_tag, 'kp_json_art_tags' ) ); ?>" title="<?php _e( $_tag -> name ); ?>"><?php _e( $_tag -> name ); ?></a>
                                                     </dd>
                                                     <?php
                                                 }
@@ -95,8 +95,8 @@ get_header( );
                                 // get and render our previous post link
                                 $prev_post = get_previous_post( );
                                 if ( ! empty( $prev_post ) ) {
-                                    echo '<a class="" href="' . esc_url( get_permalink( $prev_post -> ID ) ) . '" title="' . $prev_post -> post_title . '"><i class="fa fa-angle-double-left"></i> ';
-                                    echo '<span class="post_title">' . substr( strip_tags( $prev_post -> post_title ), 0, 30 ) . ' ...</span></a>';
+                                    echo '<a class="" href="' . __( get_permalink( $prev_post -> ID ) ) . '" title="' . __( $prev_post -> post_title ) . '"><i class="fa fa-angle-double-left"></i> ';
+                                    echo '<span class="post_title">' . substr( strip_tags( __( $prev_post -> post_title ) ), 0, 30 ) . ' ...</span></a>';
                                 }
                                 ?>
                             </li>
@@ -106,7 +106,7 @@ get_header( );
                                 // get and render our next post link
                                 $next_post = get_next_post( );
                                 if ( ! empty( $next_post ) ) {
-                                    echo '<a class="" href="' . esc_url( get_permalink( $next_post -> ID ) ) . '" title="' . $next_post -> post_title . '"><span class="post_title">' . substr( strip_tags( $next_post -> post_title ), 0, 30 ) . ' ...</span> ';
+                                    echo '<a class="" href="' . __( get_permalink( $next_post -> ID ) ) . '" title="' . __( $next_post -> post_title ) . '"><span class="post_title">' . substr( strip_tags( __( $next_post -> post_title ) ), 0, 30 ) . ' ...</span> ';
                                     echo '<i class="fa fa-angle-double-right"></i></a> ';
                                 }
                                 ?>
