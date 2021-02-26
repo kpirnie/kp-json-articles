@@ -318,11 +318,6 @@ class KP_JA_Sync {
     // create the categories
     protected function create_categories( $_post, $_cats, $_ep ) {
 
-        // becasue we're here, we need these
-        require_once( ABSPATH . 'wp-config.php' ); 
-        require_once( ABSPATH . 'wp-includes/wp-db.php' ); 
-        require_once( ABSPATH . 'wp-admin/includes/taxonomy.php' ); 
-
         // get the categories from the feed, so we can get the names
         $_cdl_cats = implode( ',', $_cats );
 
@@ -373,11 +368,6 @@ class KP_JA_Sync {
 
     // create the tags
     protected function create_tags( $_post, $_tags, $_ep ) {
-
-        // becasue we're here, we need these
-        require_once( ABSPATH . 'wp-config.php' ); 
-        require_once( ABSPATH . 'wp-includes/wp-db.php' ); 
-        require_once( ABSPATH . 'wp-admin/includes/taxonomy.php' ); 
 
         // get the categories from the feed, so we can get the names
         $_cdl_cats = implode( ',', $_tags );

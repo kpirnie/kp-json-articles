@@ -13,9 +13,6 @@ class KP_JA_CLI {
         // add the actual command
         WP_CLI::add_command( 'kp_ja sync', function( ) {
 
-            // we need to include our wordpress 
-            require_once( ABSPATH . '/wp-load.php' );
-
             // include our syncing class
             include_once( KPJA_PATH . '/sync/kp-ja-sync.php' );
 
