@@ -6,7 +6,7 @@
     'aliases' => 
     array (
     ),
-    'reference' => 'bc5e8126e23c11483e9dce86867b2634381fb641',
+    'reference' => 'db7ed2fd6f4fdf261ad9445ac502b011074de703',
     'name' => '__root__',
   ),
   'versions' => 
@@ -18,16 +18,16 @@
       'aliases' => 
       array (
       ),
-      'reference' => 'bc5e8126e23c11483e9dce86867b2634381fb641',
+      'reference' => 'db7ed2fd6f4fdf261ad9445ac502b011074de703',
     ),
     'htmlburger/carbon-fields' => 
     array (
-      'pretty_version' => 'v3.2.2',
-      'version' => '3.2.2.0',
+      'pretty_version' => 'v3.2.3',
+      'version' => '3.2.3.0',
       'aliases' => 
       array (
       ),
-      'reference' => '00939dc6aa8594b8c94ae9ff4ce66141a2abde14',
+      'reference' => 'ed32be5868fa500141116afdda520f36f8f735b4',
     ),
   ),
 );

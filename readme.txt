@@ -54,5 +54,12 @@ Absolutely.  Check the plugins "templates/" directory, and copy the files to you
 4. Sync WP Cron Job
 
 == Changelog ==
+= 0.2.07 =
+* Check for existing classes
+* Test for 5.7 compliance
+* Remove un-necessary includes
+* CLI sync performance
+* Update field framework
+
 = 0.1.91 =
 * First public release
