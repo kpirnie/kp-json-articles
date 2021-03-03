@@ -7,190 +7,195 @@ defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 use Carbon_Fields\Container;
 use Carbon_Fields\Field;
 
-class KP_JA_Settings {
+// check if the class already exists
+if( ! class_exists( 'KP_JA_Settings' ) ) {
 
-	// add in our admin pages
-	public function kp_ja_add_admin_pages( ) : void {
+	class KP_JA_Settings {
 
-		// create the settings page
-		Container::make( 'theme_options', __( 'JSON Articles Settings' ) )
-			-> set_page_menu_title( __( 'Settings' ) )
-			-> set_page_file( 'kpja_settings' )
-			-> set_page_parent( 'edit.php?post_type=kp_json_art' )
-			-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
-			-> add_fields( $this -> kp_ja_add_settings( ) );
+		// add in our admin pages
+		public function kp_ja_add_admin_pages( ) : void {
 
-		// create the sync page
-		Container::make( 'theme_options', __( 'JSON Article Sync' ) )
-			-> set_page_menu_title( __( 'Article Sync' ) )
-			-> set_page_file( 'kpja_sync' )
-			-> set_page_parent( 'edit.php?post_type=kp_json_art' )
-			-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
-			-> add_fields( $this -> kp_ja_add_sync_options( ) );
+			// create the settings page
+			Container::make( 'theme_options', __( 'JSON Articles Settings' ) )
+				-> set_page_menu_title( __( 'Settings' ) )
+				-> set_page_file( 'kpja_settings' )
+				-> set_page_parent( 'edit.php?post_type=kp_json_art' )
+				-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
+				-> add_fields( $this -> kp_ja_add_settings( ) );
 
-		// create the documentation page
-		Container::make( 'theme_options', __( 'JSON Article Sync Documentation' ) )
-			-> set_page_menu_title( __( 'Documentation' ) )
-			-> set_page_file( 'kpja_documentation' )
-			-> set_page_parent( 'edit.php?post_type=kp_json_art' )
-			-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
-			-> add_fields( $this -> kp_ja_add_documentation( ) );
+			// create the sync page
+			Container::make( 'theme_options', __( 'JSON Article Sync' ) )
+				-> set_page_menu_title( __( 'Article Sync' ) )
+				-> set_page_file( 'kpja_sync' )
+				-> set_page_parent( 'edit.php?post_type=kp_json_art' )
+				-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
+				-> add_fields( $this -> kp_ja_add_sync_options( ) );
 
-		// hook into the current screen and change the settings button
-        add_action( 'current_screen', function( ) { 
+			// create the documentation page
+			Container::make( 'theme_options', __( 'JSON Article Sync Documentation' ) )
+				-> set_page_menu_title( __( 'Documentation' ) )
+				-> set_page_file( 'kpja_documentation' )
+				-> set_page_parent( 'edit.php?post_type=kp_json_art' )
+				-> where( 'current_user_role', 'IN', array( 'contributor', 'author', 'editor', 'administrator', 'super-admin' ) )
+				-> add_fields( $this -> kp_ja_add_documentation( ) );
 
-            // get the current screen
-            global $current_screen;
+			// hook into the current screen and change the settings button
+			add_action( 'current_screen', function( ) { 
 
-			// if we're on the settings page
-			if( $current_screen -> base == 'kp_json_art_page_kpja_settings' || $current_screen -> base == 'kp_json_art_page_kpja_sync' ) {
+				// get the current screen
+				global $current_screen;
 
-				// change the save button content
-				add_action( 'admin_footer', function( ) {
+				// if we're on the settings page
+				if( $current_screen -> base == 'kp_json_art_page_kpja_settings' || $current_screen -> base == 'kp_json_art_page_kpja_sync' ) {
 
-					// utilize jquery to replace the text in the button
-					echo '<script type="text/javascript">jQuery(".button-large").val("Update Your Settings");</script><style type="text/css">.kpja-half-field {width:50% !important; flex:none !important;}.kpja-third-field {width:33% !important; flex:none !important;}</style>';
-				} );
+					// change the save button content
+					add_action( 'admin_footer', function( ) {
 
-			}
+						// utilize jquery to replace the text in the button
+						echo '<script type="text/javascript">jQuery(".button-large").val("Update Your Settings");</script><style type="text/css">.kpja-half-field {width:50% !important; flex:none !important;}.kpja-third-field {width:33% !important; flex:none !important;}</style>';
+					} );
 
-			// if we're on the documentation page
-			if( $current_screen -> base == 'kp_json_art_page_kpja_documentation' ) {
+				}
 
-				// remove the metabox
-				add_action( 'admin_footer', function( ) {
+				// if we're on the documentation page
+				if( $current_screen -> base == 'kp_json_art_page_kpja_documentation' ) {
 
-					// utilize jquery to replace the text in the button
-					echo '<script type="text/javascript">jQuery("#postbox-container-1").remove( );</script><style type="text/css">.columns-2 {margin-right:0px !important;}</style>';
-				} );
+					// remove the metabox
+					add_action( 'admin_footer', function( ) {
 
-			}
+						// utilize jquery to replace the text in the button
+						echo '<script type="text/javascript">jQuery("#postbox-container-1").remove( );</script><style type="text/css">.columns-2 {margin-right:0px !important;}</style>';
+					} );
 
-		}, PHP_INT_MAX );
+				}
 
-	}
+			}, PHP_INT_MAX );
 
-	// pull in the documentation file
-	private function kp_ja_add_documentation( ) : array {
-
-		// return the field
-		return array(
-
-			// message field
-			Field::make( 'html', 'kp_ja_doc', __( '' ) )
-				-> set_html( function( ) {
-
-					// include the sync info
-					return file_get_contents( KPJA_PATH . '/work/doc.php' );
-				} ),
-		);
-
-	}
-
-	// add in the syncing options
-	private function kp_ja_add_sync_options( ) : array {
-
-		// return our fields
-		return array( 
-
-			// Sync span
-			Field::make( 'select', 'kp_ja_article_sync_span', __( 'Sync Span' ) )
-				-> set_options( $this -> kp_ja_schedules( ) )
-				-> set_default_value( 'weekly' ),
-
-			// message field
-			Field::make( 'html', 'kp_ja_sync_message', __( 'Information' ) )
-				-> set_html( function( ) {
-
-					// include the sync info
-					return file_get_contents( KPJA_PATH . '/work/sync-info.php' );
-				} ),
-
-		);
-
-	}
-
-	// return the built-in cron schedules
-	protected function kp_ja_schedules( ) : array {
-
-		// get the schedules
-		$_sched = wp_get_schedules( );
-
-		// setup our returnable array
-		$_ret = array( );
-
-		// loop over the schedules
-		foreach( $_sched as $_k => $_v ) {
-
-			// populate the returnable array
-			$_ret[ $_k ] = $_v[ 'display' ];
 		}
 
-		// return the array
-		return $_ret;
+		// pull in the documentation file
+		private function kp_ja_add_documentation( ) : array {
 
-	}
+			// return the field
+			return array(
 
-    // add in our settings
-	private function kp_ja_add_settings( ) : array {
+				// message field
+				Field::make( 'html', 'kp_ja_doc', __( '' ) )
+					-> set_html( function( ) {
 
-		return array(
+						// include the sync info
+						return file_get_contents( KPJA_PATH . '/work/doc.php' );
+					} ),
+			);
 
-			// endpoint url
-			Field::make( 'text', 'kp_ja_json_endpoint', __( 'Site URL to Pull From' ) )
-				-> set_attributes( array( 'type' => 'url', 'placeholder' => 'http(s)://example.com/' ) )
-				-> set_required( true )
-				-> help_text( __( '<strong>NOTE: </strong>You will need to make sure your provider allows publicly accessing the Wordpress JSON API, in order for this to work.' ) ),
-		
-			// article permalink
-			Field::make( 'text', 'kp_ja_json_permalink', __( 'Article Permalink' ) )
-				-> set_default_value( 'our-articles' )
-				-> set_classes( 'kpja-third-field' ),
+		}
 
-			// category permalink
-			Field::make( 'text', 'kp_ja_json_cat_permalink', __( 'Category Permalink' ) )
-				-> set_default_value( 'category' )
-				-> set_classes( 'kpja-third-field' ),
+		// add in the syncing options
+		private function kp_ja_add_sync_options( ) : array {
 
-			// tag permalink
-			Field::make( 'text', 'kp_ja_json_tag_permalink', __( 'Tag Permalink' ) )
-				-> set_default_value( 'tag' )
-				-> set_classes( 'kpja-third-field' ),
+			// return our fields
+			return array( 
 
-			// article display count
-			Field::make( 'text', 'kp_ja_article_display_count', __( 'Article Display Count' ) )
-				-> set_attributes( array( 'type' => 'number' ) )
-				-> set_default_value( 10 )
-				-> set_classes( 'kpja-half-field' ),
+				// Sync span
+				Field::make( 'select', 'kp_ja_article_sync_span', __( 'Sync Span' ) )
+					-> set_options( $this -> kp_ja_schedules( ) )
+					-> set_default_value( 'weekly' ),
+
+				// message field
+				Field::make( 'html', 'kp_ja_sync_message', __( 'Information' ) )
+					-> set_html( function( ) {
+
+						// include the sync info
+						return file_get_contents( KPJA_PATH . '/work/sync-info.php' );
+					} ),
+
+			);
+
+		}
+
+		// return the built-in cron schedules
+		protected function kp_ja_schedules( ) : array {
+
+			// get the schedules
+			$_sched = wp_get_schedules( );
+
+			// setup our returnable array
+			$_ret = array( );
+
+			// loop over the schedules
+			foreach( $_sched as $_k => $_v ) {
+
+				// populate the returnable array
+				$_ret[ $_k ] = $_v[ 'display' ];
+			}
+
+			// return the array
+			return $_ret;
+
+		}
+
+		// add in our settings
+		private function kp_ja_add_settings( ) : array {
+
+			return array(
+
+				// endpoint url
+				Field::make( 'text', 'kp_ja_json_endpoint', __( 'Site URL to Pull From' ) )
+					-> set_attributes( array( 'type' => 'url', 'placeholder' => 'http(s)://example.com/' ) )
+					-> set_required( true )
+					-> help_text( __( '<strong>NOTE: </strong>You will need to make sure your provider allows publicly accessing the Wordpress JSON API, in order for this to work.' ) ),
 			
-			// article pull count
-			Field::make( 'text', 'kp_ja_article_count', __( 'Article Pull Count' ) )
-				-> set_attributes( array( 'type' => 'number', 'max' => 100 ) )
-				-> set_default_value( 10 )
-				-> set_classes( 'kpja-half-field' )
-				-> help_text( __( '<strong>NOTE:</strong> If you are pulling more than 20 articles, wp-admin may timeout.  Please use the CLI instead: <code>wp kp_ja_sync run_sync</code><br /><strong>NOTE: </strong>Wordpress has imposed a limit of 100 articles.' ) ),
+				// article permalink
+				Field::make( 'text', 'kp_ja_json_permalink', __( 'Article Permalink' ) )
+					-> set_default_value( 'our-articles' )
+					-> set_classes( 'kpja-third-field' ),
 
-			// categories to pull
-			Field::make( 'text', 'kp_ja_article_specific_cats', __( 'Category Filter' ) )
-				-> help_text( __( 'Comma-delimited list of category slugs to pull from.  Leave blank to pull all.' ) ),
-			
-			// tags to pull
-			Field::make( 'text', 'kp_ja_article_specific_tags', __( 'Tag Filter' ) )
-				-> help_text( __( 'Comma-delimited list of tag slugs to pull from.  Leave blank to pull all.' ) ),
+				// category permalink
+				Field::make( 'text', 'kp_ja_json_cat_permalink', __( 'Category Permalink' ) )
+					-> set_default_value( 'category' )
+					-> set_classes( 'kpja-third-field' ),
 
-			// date to pull start
-			Field::make( 'date', 'kp_ja_article_specific_date_start', __( 'Date Filter - Start' ) )
-				-> help_text( __( 'Leave blank to pull all.' ) )
-				-> set_classes( 'kpja-half-field' )
-				-> set_input_format( 'm/Y', 'm/Y' ),
+				// tag permalink
+				Field::make( 'text', 'kp_ja_json_tag_permalink', __( 'Tag Permalink' ) )
+					-> set_default_value( 'tag' )
+					-> set_classes( 'kpja-third-field' ),
 
-			// date to pull end
-			Field::make( 'date', 'kp_ja_article_specific_date_end', __( 'Date Filter - End' ) )
-				-> help_text( __( 'Leave blank to pull all.' ) )
-				-> set_classes( 'kpja-half-field' )
-				-> set_input_format( 'm/Y', 'm/Y' ),
+				// article display count
+				Field::make( 'text', 'kp_ja_article_display_count', __( 'Article Display Count' ) )
+					-> set_attributes( array( 'type' => 'number' ) )
+					-> set_default_value( 10 )
+					-> set_classes( 'kpja-half-field' ),
+				
+				// article pull count
+				Field::make( 'text', 'kp_ja_article_count', __( 'Article Pull Count' ) )
+					-> set_attributes( array( 'type' => 'number', 'max' => 100 ) )
+					-> set_default_value( 10 )
+					-> set_classes( 'kpja-half-field' )
+					-> help_text( __( '<strong>NOTE:</strong> If you are pulling more than 20 articles, wp-admin may timeout.  Please use the CLI instead: <code>wp kp_ja_sync run_sync</code><br /><strong>NOTE: </strong>Wordpress has imposed a limit of 100 articles.' ) ),
 
-		);
+				// categories to pull
+				Field::make( 'text', 'kp_ja_article_specific_cats', __( 'Category Filter' ) )
+					-> help_text( __( 'Comma-delimited list of category slugs to pull from.  Leave blank to pull all.' ) ),
+				
+				// tags to pull
+				Field::make( 'text', 'kp_ja_article_specific_tags', __( 'Tag Filter' ) )
+					-> help_text( __( 'Comma-delimited list of tag slugs to pull from.  Leave blank to pull all.' ) ),
+
+				// date to pull start
+				Field::make( 'date', 'kp_ja_article_specific_date_start', __( 'Date Filter - Start' ) )
+					-> help_text( __( 'Leave blank to pull all.' ) )
+					-> set_classes( 'kpja-half-field' )
+					-> set_input_format( 'm/Y', 'm/Y' ),
+
+				// date to pull end
+				Field::make( 'date', 'kp_ja_article_specific_date_end', __( 'Date Filter - End' ) )
+					-> help_text( __( 'Leave blank to pull all.' ) )
+					-> set_classes( 'kpja-half-field' )
+					-> set_input_format( 'm/Y', 'm/Y' ),
+
+			);
+
+		}
 
 	}
 
