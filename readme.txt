@@ -1,6 +1,6 @@
 === KP JSON Articles ===
 Contributors: kevp75
-Donate link: https://paypal.me/getyou
+Donate link: https://paypal.me/kevinpirnie
 Tags: remote articles, json, json articles, remote posts, remote blog
 Requires at least: 5.0
 Tested up to: 5.7
