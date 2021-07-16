@@ -26,7 +26,7 @@ if( ! class_exists( 'KP_JA_Cron' ) ) {
             if( ! wp_next_scheduled( 'kp_ja_sync_cron' ) ) {
 
                 // schedule the event
-                wp_schedule_event( time( ), $_span, 'kp_ja_sync_cron' );  
+                wp_schedule_single_event( time( ), 'kp_ja_sync_cron' );  
             
             }
 
