@@ -6,7 +6,17 @@ defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 // Plugin Activation
 register_activation_hook( KPJA_PATH . '/kp-json-articles.php', function( ) {
         
-    // really nothing to do here
+    // check the PHP version, and deny if lower than 7.3
+    if ( version_compare( PHP_VERSION, '7.3', '<=' ) ) {
+
+        // it is, so throw and error message and exit
+        wp_die( __( '<h1>PHP To Low</h1><p>Due to the nature of this plugin, it cannot be run on lower versions of PHP.</p><p>Please contact your hosting provider to upgrade your site to at least version 7.3.</p>' ), 
+            __( 'Cannot Activate: PHP To Low' ),
+            array(
+                'back_link' => true,
+            ) );
+
+    }
 
 } );
 

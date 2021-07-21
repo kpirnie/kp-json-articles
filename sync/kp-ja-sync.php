@@ -506,7 +506,7 @@ if( ! class_exists( 'KP_JA_Sync' ) ) {
         protected function format_date_range( $_str ) {
 
             // format our date range
-            return date('Y-m-d', strtotime( date( 'Y-d-m', strtotime( '01/' . $_str ) ) ) );
+            return date( 'Y-m-d', strtotime( date( 'Y-d-m', strtotime( '01/' . $_str ) ) ) );
         }
 
     }

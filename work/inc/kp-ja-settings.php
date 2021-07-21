@@ -171,7 +171,7 @@ if( ! class_exists( 'KP_JA_Settings' ) ) {
 					-> set_attributes( array( 'type' => 'number', 'max' => 100 ) )
 					-> set_default_value( 10 )
 					-> set_classes( 'kpja-half-field' )
-					-> help_text( __( '<strong>NOTE:</strong> If you are pulling more than 20 articles, wp-admin may timeout.  Please use the CLI instead: <code>wp kp_ja_sync run_sync</code><br /><strong>NOTE: </strong>Wordpress has imposed a limit of 100 articles.' ) ),
+					-> help_text( __( '<strong>NOTE:</strong> If you are pulling more than 20 articles, wp-admin may timeout.  Please use the CLI instead: <code>wp kp_ja sync</code><br /><strong>NOTE: </strong>Wordpress has imposed a limit of 100 articles.' ) ),
 
 				// categories to pull
 				Field::make( 'text', 'kp_ja_article_specific_cats', __( 'Category Filter' ) )
