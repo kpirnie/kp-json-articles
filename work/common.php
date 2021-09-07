@@ -1,10 +1,20 @@
 <?php
+/** 
+ * Common Functionality
+ * 
+ * Setup the common functionality for the plugin
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // Plugin Activation
-register_activation_hook( KPJA_PATH . '/kp-json-articles.php', function( ) {
+register_activation_hook( KPJA_PATH . '/kp-json-articles.php', function( ) : void {
         
     // check the PHP version, and deny if lower than 7.3
     if ( version_compare( PHP_VERSION, '7.3', '<=' ) ) {
@@ -21,7 +31,7 @@ register_activation_hook( KPJA_PATH . '/kp-json-articles.php', function( ) {
 } );
 
 // Plugin De-Activation
-register_deactivation_hook( KPJA_PATH . '/kp-json-articles.php', function( ) {
+register_deactivation_hook( KPJA_PATH . '/kp-json-articles.php', function( ) : void {
 
     // un-register the category taxonomy
     unregister_taxonomy( 'kp_json_art_cats' );
@@ -43,7 +53,19 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     // if this function does not exist
     if( ! function_exists( 'get_ja_option' ) ) {
 
-        // get our options
+        /** 
+         * get_js_option
+         * 
+         * The method is retrieving our plugins options
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return var Returns a variable type based on the value retrieved
+         * 
+        */
         function get_ja_option( string $_opt ) {
 
             // get the option
@@ -54,7 +76,7 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     }
 
     // setup our autoload
-    spl_autoload_register( function( $_cls ) {
+    spl_autoload_register( function( $_cls )  : void {
 
         // reformat the class name to match the file name for inclusion
         $_class = strtolower( str_ireplace( '_', '-', $_cls ) );
@@ -72,7 +94,7 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     } );        
 
     // inject a custom jquery script to the admin only
-    add_action( 'admin_enqueue_scripts', function( $hook ) {
+    add_action( 'admin_enqueue_scripts', function( $hook ) : void {
 
         // enqueue our custom script
         wp_enqueue_script( 'kp_ja_script', plugin_dir_url( KPJA_DIRNAME . '/' . KPJA_FILENAME ) . '/work/custom.js', array( 'jquery' ) );
@@ -83,7 +105,7 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     } );
 
     // now add in our ajaxian hook
-    add_action( 'wp_ajax_kp_ja_manual_sync', function( ) {
+    add_action( 'wp_ajax_kp_ja_manual_sync', function( ) : void {
 
         // include our sync class
         include_once( KPJA_PATH . '/sync/kp-ja-sync.php' );
@@ -95,7 +117,7 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     }, PHP_INT_MAX );
 
     // fire up the admin pages
-    add_action( 'carbon_fields_register_fields', function( ) {
+    add_action( 'carbon_fields_register_fields', function( ) : void {
 
         // add in our admin pages
         $_admin = new KP_JA_Settings( );
@@ -104,7 +126,7 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     }, PHP_INT_MAX );
 
     // fire up everything else
-    add_action( 'init', function( ) {
+    add_action( 'init', function( ) : void {
 
         // pull in the taxonomy creation
         $_tax = new KP_JA_Taxonomies( );
@@ -129,7 +151,7 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     }, PHP_INT_MAX );
 
     // after the theme is setup we can use it
-    add_action( 'after_setup_theme', function( ) {
+    add_action( 'after_setup_theme', function( ) : void {
 
         // require the package
         require_once( KPJA_PATH . '/vendor/autoload.php' );
@@ -142,7 +164,7 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     }, ( PHP_INT_MAX - 1 ) );
 
     // on wp
-    add_action( 'wp', function( ) {
+    add_action( 'wp', function( ) : void {
 
         // fire up the templating
         $_template = new KP_JA_Templating( );
@@ -151,7 +173,7 @@ if( in_array( KPJA_DIRNAME . '/' . KPJA_FILENAME, apply_filters( 'active_plugins
     }, PHP_INT_MAX );
 
     // fired off after we save
-    add_filter( 'carbon_fields_theme_options_container_saved', function( ) {
+    add_filter( 'carbon_fields_theme_options_container_saved', function( ) : void {
 
         // flush all rewrites
         flush_rewrite_rules( );

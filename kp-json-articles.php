@@ -1,13 +1,13 @@
 <?php
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 /*
 Plugin Name:  KP JSON Articles
 Plugin URI:   https://kevinpirnie.com
 Description:  KP JSON Articles pulls in articles from another wordpress site based on the json endpoint configured
-Version:      0.6.97
+Version:      0.7.13
 Author:       Kevin C Pirnie
 License:      GPLv3
 License URI:  https://www.gnu.org/licenses/gpl-3.0.html

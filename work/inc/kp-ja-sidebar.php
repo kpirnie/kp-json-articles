@@ -1,15 +1,48 @@
 <?php
+/** 
+ * Article Sidebar
+ * 
+ * Creates a new sidebar strictly for use in the JSON article templates
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Sidebar' ) ) {
 
+    /** 
+     * Class KP_JA_Sidebar
+     * 
+     * The actual class for creating the new sidebar
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
     class KP_JA_Sidebar {
 
-        // add in our sidebar
-        public function kp_ja_add_sidebar( ) {
+        /** 
+         * kp_ja_add_sidebar
+         * 
+         * The method creates the new sidebar
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        public function kp_ja_add_sidebar( ) : void {
 
             // register our sidebar
             register_sidebar(

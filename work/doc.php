@@ -1,4 +1,14 @@
 <?php
+/** 
+ * Documentation
+ * 
+ * This is the documentation admin page
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );

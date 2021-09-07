@@ -1,15 +1,48 @@
 <?php
+/** 
+ * Article Post Types
+ * 
+ * Setup the article post types
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // check if the class already exists
 if( ! class_exists( 'KP_JA_PostTypes' ) ) {
 
+	/** 
+     * Class KP_JA_PostTypes
+     * 
+     * The actual class for creating our new CPT
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
 	class KP_JA_PostTypes {
 
-		// add in our CPT
-		public function kp_ja_add_post_types( ) {
+		/** 
+         * kp_ja_add_post_types
+         * 
+         * The method creates the CPT for these articles
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+		public function kp_ja_add_post_types( ) : void {
 			
 			// get the rewrite base for this
 			$_rewrite = ( get_ja_option( 'json_permalink' ) ) ?? 'our-articles';

@@ -5,7 +5,7 @@
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '0878486d4bf60a6c9ffb9dc95c3c2499e8d3d91c',
+        'reference' => '55a84796ad8e682eaec30738fe063b4a8207e9c3',
         'name' => '__root__',
         'dev' => true,
     ),
@@ -16,7 +16,7 @@
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '0878486d4bf60a6c9ffb9dc95c3c2499e8d3d91c',
+            'reference' => '55a84796ad8e682eaec30738fe063b4a8207e9c3',
             'dev_requirement' => false,
         ),
         'htmlburger/carbon-fields' => array(

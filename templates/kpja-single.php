@@ -1,7 +1,18 @@
 <?php
+/** 
+ * Default Article Single
+ * 
+ * This is the default article single template. 
+ * Copy this to your theme to override it
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // get header
 get_header( );

@@ -1,18 +1,51 @@
 <?php
+/** 
+ * Article Permissions
+ * 
+ * Setup the article permissions
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Permissions' ) ) {
 
+    /** 
+     * Class KP_JA_Permissions
+     * 
+     * The actual class for running our the permissions setups for the articles
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
     class KP_JA_Permissions {
 
-        // add in our permissions settings for this.
-        public function kp_ja_mod_permissions( ) {
+        /** 
+         * kp_ja_mod_permissions
+         * 
+         * The method modifies admin pages for managing these articles
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        public function kp_ja_mod_permissions( ) : void {
 
             // make sure some columns are dumped...
-            add_filter( 'manage_edit-kp_json_art_columns', function ( $_cols ) {
+            add_filter( 'manage_edit-kp_json_art_columns', function ( $_cols ) : array {
 
                 // unset all the columns
                 foreach( $_cols as $key => $title ) {
@@ -33,7 +66,7 @@ if( ! class_exists( 'KP_JA_Permissions' ) ) {
             }, 10, 2 );
 
             // now let's populate the data we want in the columns
-            add_action( 'manage_kp_json_art_posts_custom_column', function( $_col, $_id ) {
+            add_action( 'manage_kp_json_art_posts_custom_column', function( $_col, $_id ) : void {
 
                 // populate the post object
                 $_post = get_post( $_id );
@@ -82,7 +115,7 @@ if( ! class_exists( 'KP_JA_Permissions' ) ) {
             }, 10, 2 );
 
             // remove the add links
-            add_action( 'admin_menu', function( ) {
+            add_action( 'admin_menu', function( ) : void {
 
                 // Hide sidebar link
                 global $submenu;
@@ -96,7 +129,7 @@ if( ! class_exists( 'KP_JA_Permissions' ) ) {
             } );
             
             // remove the links from the list page
-            add_filter( 'page_row_actions', function( $_actions ) {
+            add_filter( 'page_row_actions', function( $_actions ) : array {
 
                 // make sure we're only doing this for our json articles
                 if( get_post_type( ) === 'kp_json_art' )
@@ -111,7 +144,7 @@ if( ! class_exists( 'KP_JA_Permissions' ) ) {
             }, 10, 2 );
 
             // try to remove the bulk actions
-            add_filter( 'bulk_actions-edit-kp_json_art', function( $_actions ) {
+            add_filter( 'bulk_actions-edit-kp_json_art', function( $_actions ) : array {
 
                 // return an empty array
                 return array( );

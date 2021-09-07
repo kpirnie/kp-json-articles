@@ -1,7 +1,17 @@
 <?php
+/** 
+ * Article Settings
+ * 
+ * Setup the article and sync settings for the plugin
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // let's pull in the Carbon Fields Namespaces we're going to need
 use Carbon_Fields\Container;
@@ -10,9 +20,32 @@ use Carbon_Fields\Field;
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Settings' ) ) {
 
+	/** 
+     * Class KP_JA_Settings
+     * 
+     * The actual class for setting up and creating the settings
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
 	class KP_JA_Settings {
 
-		// add in our admin pages
+		/** 
+         * kp_ja_add_admin_pages
+         * 
+         * The method adds in our admin pages
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
 		public function kp_ja_add_admin_pages( ) : void {
 
 			// create the settings page
@@ -40,7 +73,7 @@ if( ! class_exists( 'KP_JA_Settings' ) ) {
 				-> add_fields( $this -> kp_ja_add_documentation( ) );
 
 			// hook into the current screen and change the settings button
-			add_action( 'current_screen', function( ) { 
+			add_action( 'current_screen', function( ) : void { 
 
 				// get the current screen
 				global $current_screen;
@@ -49,7 +82,7 @@ if( ! class_exists( 'KP_JA_Settings' ) ) {
 				if( $current_screen -> base == 'kp_json_art_page_kpja_settings' || $current_screen -> base == 'kp_json_art_page_kpja_sync' ) {
 
 					// change the save button content
-					add_action( 'admin_footer', function( ) {
+					add_action( 'admin_footer', function( ) : void {
 
 						// utilize jquery to replace the text in the button
 						echo '<script type="text/javascript">jQuery(".button-large").val("Update Your Settings");</script><style type="text/css">.kpja-half-field {width:50% !important; flex:none !important;}.kpja-third-field {width:33% !important; flex:none !important;}</style>';
@@ -61,7 +94,7 @@ if( ! class_exists( 'KP_JA_Settings' ) ) {
 				if( $current_screen -> base == 'kp_json_art_page_kpja_documentation' ) {
 
 					// remove the metabox
-					add_action( 'admin_footer', function( ) {
+					add_action( 'admin_footer', function( ) : void {
 
 						// utilize jquery to replace the text in the button
 						echo '<script type="text/javascript">jQuery("#postbox-container-1").remove( );</script><style type="text/css">.columns-2 {margin-right:0px !important;}</style>';
@@ -73,7 +106,19 @@ if( ! class_exists( 'KP_JA_Settings' ) ) {
 
 		}
 
-		// pull in the documentation file
+		/** 
+         * kp_ja_add_documentation
+         * 
+         * The method adds in our admin documentation page
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return array Returns an array specifying the plugin documentation
+         * 
+        */
 		private function kp_ja_add_documentation( ) : array {
 
 			// return the field
@@ -83,14 +128,50 @@ if( ! class_exists( 'KP_JA_Settings' ) ) {
 				Field::make( 'html', 'kp_ja_doc', __( '' ) )
 					-> set_html( function( ) {
 
-						// include the sync info
-						return file_get_contents( KPJA_PATH . '/work/doc.php' );
+						// set the path
+						$_path = KPJA_PATH . '/work/doc.php';
+
+						// hold the return
+						$_ret = '';
+
+						// if the file exists
+						if( is_readable( $_path ) ) {
+
+							// start the output buffer
+							ob_start( );
+							
+							// include the doc file
+							include $_path;
+							
+							// include the documentation
+							$_ret = ob_get_contents( );
+							
+							// clean and end the output buffer
+							ob_end_clean( );
+
+						}
+
+						// return it
+						return $_ret;
+
 					} ),
 			);
 
 		}
 
-		// add in the syncing options
+		/** 
+         * kp_ja_add_sync_options
+         * 
+         * The method adds in our admin sync info and settings page
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return array Returns an array specifying the plugin sync information
+         * 
+        */
 		private function kp_ja_add_sync_options( ) : array {
 
 			// return our fields
@@ -105,16 +186,52 @@ if( ! class_exists( 'KP_JA_Settings' ) ) {
 				Field::make( 'html', 'kp_ja_sync_message', __( 'Information' ) )
 					-> set_html( function( ) {
 
-						// include the sync info
-						return file_get_contents( KPJA_PATH . '/work/sync-info.php' );
+						// set the path
+						$_path = KPJA_PATH . '/work/sync-info.php';
+
+						// hold the return
+						$_ret = '';
+
+						// if the file exists
+						if( is_readable( $_path ) ) {
+
+							// start the output buffer
+							ob_start( );
+							
+							// include the doc file
+							include $_path;
+							
+							// include the documentation
+							$_ret = ob_get_contents( );
+							
+							// clean and end the output buffer
+							ob_end_clean( );
+			
+						}
+			
+						// return it
+						return $_ret;
+
 					} ),
 
 			);
 
 		}
 
-		// return the built-in cron schedules
-		protected function kp_ja_schedules( ) : array {
+		/** 
+         * kp_ja_schedules
+         * 
+         * The method pulls the current WP Cron schedules
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return array Returns an array of the existing WP cron schedules
+         * 
+        */
+		private function kp_ja_schedules( ) : array {
 
 			// get the schedules
 			$_sched = wp_get_schedules( );
@@ -134,7 +251,19 @@ if( ! class_exists( 'KP_JA_Settings' ) ) {
 
 		}
 
-		// add in our settings
+		/** 
+         * kp_ja_add_settings
+         * 
+         * The method creates the settings fields
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return array Returns an array of the settings fields for our articles
+         * 
+        */
 		private function kp_ja_add_settings( ) : array {
 
 			return array(

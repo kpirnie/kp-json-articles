@@ -33,7 +33,7 @@ jQuery( document ).ready( function( ) {
                 setTimeout( function( ) { 
 
                     // throw a response message
-                    _msg.html( '<p>&nbsp;</p><div class="notice notice-success"><p>Your sync has successfully completed.</p></div>' );
+                    _msg.html( '<p>&nbsp;</p>' + response );
 
                  }, 2000);
 
@@ -41,7 +41,7 @@ jQuery( document ).ready( function( ) {
             complete: function( ) {
 
                 // in case this happens too fast, delay a couple seconds
-                setTimeout(function( ) { 
+                setTimeout( function( ) { 
 
                     // just slide it up
                     _msg.slideUp( 'fast' );

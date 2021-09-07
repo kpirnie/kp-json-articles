@@ -1,14 +1,48 @@
 <?php
+/** 
+ * Article Widgets
+ * 
+ * Setup the article widgets
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
+
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Widgets' ) ) {
 
+	/** 
+     * Class KP_JA_Widgets
+     * 
+     * The actual class for registering the widgets
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
 	class KP_JA_Widgets {
 
-		// add in a few custom widgets
-		public function kp_ja_add_widgets( ) {
+		/** 
+         * kp_ja_add_widgets
+         * 
+         * The method registers the new article widgets
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+		public function kp_ja_add_widgets( ) : void {
 
 			// register our widgets
 			register_widget( 'KP_JA_Cat_Widget' );
@@ -23,7 +57,17 @@ if( ! class_exists( 'KP_JA_Widgets' ) ) {
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Recent_Widget' ) ){
 
-	// Build our recent posts widget
+	/** 
+     * Class KP_JA_Recent_Widget
+     * 
+     * The actual class for building the latest posts widget
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
 	class KP_JA_Recent_Widget extends WP_Widget {
 
 		// fire up our widget functionality
@@ -35,8 +79,23 @@ if( ! class_exists( 'KP_JA_Recent_Widget' ) ){
 								array( 'description' => 'Displays your recent JSON Articles.' ) );
 		}
 		
-		// hook the update
-		function update( $new, $old ) {
+		/** 
+         * update
+         * 
+         * This method updates the fields necessary for the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $new The array containing the new fields
+		 * @param array $old The array containing the pre-existing fields
+		 * 
+         * @return array Returns an array containing the fields allowed for the widget
+         * 
+        */
+		function update( $new, $old ) : array {
 			$_old = $old;
 
 			// set the new title
@@ -49,8 +108,22 @@ if( ! class_exists( 'KP_JA_Recent_Widget' ) ){
 			return $_old;
 		}
 		
-		// hook the actual widget form
-		function form( $inst ) {
+		/** 
+         * form
+         * 
+         * This method builds the form for the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $inst The array containing the instance of this widget
+		 * 
+         * @return void This method does not return anything
+         * 
+        */
+		function form( $inst ) : void {
 
 			// set the title
 			$title = ( $inst ) ? sanitize_text_field( $inst['title'] ) : '' ;
@@ -83,8 +156,23 @@ if( ! class_exists( 'KP_JA_Recent_Widget' ) ){
 			<?php
 		}	
 		
-		// the actual widget
-		function widget( $args, $inst ){
+		/** 
+         * widget
+         * 
+         * This method processes the displaying of the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $args Array of arguments for the widget
+		 * @param array $inst Array containing the instance of this widget
+		 * 
+         * @return void This method does not return anything
+         * 
+        */
+		function widget( $args, $inst ) : void {
 
 			// extract our arguments
 			extract( $args );
@@ -118,8 +206,22 @@ if( ! class_exists( 'KP_JA_Recent_Widget' ) ){
 			echo $after_widget;
 		}
 		
-		// get our latest articles
-		function get_kp_ja_recents( $num_posts ) {
+		/** 
+         * get_kp_ja_recents
+         * 
+         * This method gets the actual posts
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param int $num_posts The number of posts to pull
+		 * 
+         * @return void this method does not return anything
+         * 
+        */
+		function get_kp_ja_recents( int $num_posts ) : void {
 			
 			// hold our query arguments
 			$_args = array(
@@ -169,7 +271,17 @@ if( ! class_exists( 'KP_JA_Recent_Widget' ) ){
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Tag_Widget' ) ){
 
-	// Build our tag cloud widget
+	/** 
+     * Class KP_JA_Tag_Widget
+     * 
+     * The actual class for building the tag cloud widget
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
 	class KP_JA_Tag_Widget extends WP_Widget {
 		
 		// fire up our widget functionality
@@ -181,8 +293,23 @@ if( ! class_exists( 'KP_JA_Tag_Widget' ) ){
 								array( 'description' => 'Displays your JSON Article Tags Cloud.' ) );
 		}
 		
-		// hook the update
-		function update( $new, $old ) {
+		/** 
+         * update
+         * 
+         * This method updates the fields necessary for the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $new The array containing the new fields
+		 * @param arram $old The array containing the pre-existing fields
+		 * 
+         * @return array Returns an array containing the fields allowed for the widget
+         * 
+        */
+		function update( $new, $old ) : array {
 			$_old = $old;
 
 			// set the new title
@@ -192,8 +319,22 @@ if( ! class_exists( 'KP_JA_Tag_Widget' ) ){
 			return $_old;
 		}
 		
-		// hook the actual widget form
-		function form( $inst ) {
+		/** 
+         * form
+         * 
+         * This method builds the form for the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $inst The array containing the instance of this widget
+		 * 
+         * @return void This method does not return anything
+         * 
+        */
+		function form( $inst ) : void {
 
 			// get our title
 			$title = ( $inst ) ? sanitize_text_field( $inst['title'] ) : '' ;
@@ -205,8 +346,23 @@ if( ! class_exists( 'KP_JA_Tag_Widget' ) ){
 			<?php
 		}	
 		
-		// the actual widget
-		function widget( $args, $inst ){
+		/** 
+         * widget
+         * 
+         * This method processes the displaying of the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $args Array of arguments for the widget
+		 * @param array $inst Array containing the instance of this widget
+		 * 
+         * @return void This method does not return anything
+         * 
+        */
+		function widget( $args, $inst ) : void {
 
 			// extract our arguments
 			extract( $args );
@@ -235,7 +391,19 @@ if( ! class_exists( 'KP_JA_Tag_Widget' ) ){
 			echo $after_widget;
 		}
 		
-		// produce our tag cloud
+		/** 
+         * get_kp_ja_tags
+         * 
+         * This method renders the tag cloud
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+		 * 
+         * @return void This method does not return anything
+         * 
+        */
 		function get_kp_ja_tags( ) {
 
 			// hook into wp functionality for it
@@ -248,7 +416,17 @@ if( ! class_exists( 'KP_JA_Tag_Widget' ) ){
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Cat_Widget' ) ){
 
-// Build our category widget
+	/** 
+     * Class KP_JA_Cat_Widget
+     * 
+     * The actual class for building the category widget
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
 	class KP_JA_Cat_Widget extends WP_Widget {
 		
 		// fire up our widget functionality
@@ -260,8 +438,23 @@ if( ! class_exists( 'KP_JA_Cat_Widget' ) ){
 								array( 'description' => 'Displays your JSON Article Categories.' ) );
 		}
 		
-		// hook into the update
-		function update( $new, $old ) {
+		/** 
+         * update
+         * 
+         * This method updates the fields necessary for the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $new The array containing the new fields
+		 * @param array $old The array containing the pre-existing fields
+		 * 
+         * @return array Returns an array containing the fields allowed for the widget
+         * 
+        */
+		function update( $new, $old ) : array {
 			$_old = $old;
 
 			// set the new title
@@ -280,8 +473,22 @@ if( ! class_exists( 'KP_JA_Cat_Widget' ) ){
 			return $_old;
 		}
 		
-		// the actual widget form
-		function form( $inst ) {
+		/** 
+         * form
+         * 
+         * This method builds the form for the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $inst The array containing the instance of this widget
+		 * 
+         * @return void This method does not return anything
+         * 
+        */
+		function form( $inst ) : void {
 
 			// get the values
 			$hierarchical = filter_var( ( $inst['hierarchical'] ) ?? false, FILTER_VALIDATE_BOOLEAN );
@@ -307,8 +514,23 @@ if( ! class_exists( 'KP_JA_Cat_Widget' ) ){
 			<?php
 		}	
 		
-		// the actual widget
-		function widget( $args, $inst ){
+		/** 
+         * widget
+         * 
+         * This method processes the displaying of the widget
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param array $args Array of arguments for the widget
+		 * @param array $inst Array containing the instance of this widget
+		 * 
+         * @return void This method does not return anything
+         * 
+        */
+		function widget( $args, $inst ) : void {
 
 			// extract our arguments
 			extract( $args );
@@ -333,7 +555,23 @@ if( ! class_exists( 'KP_JA_Cat_Widget' ) ){
 			echo $after_widget;
 		}
 		
-		function get_kp_ja_cats( $_parent, $inst ) {
+		/** 
+         * get_kp_ja_cats
+         * 
+         * This method gets the actual post categories
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+		 * @param int $_parent The parent category ID
+		 * @param array $inst The array that holds the widgets instance
+		 * 
+         * @return void this method does not return anything
+         * 
+        */
+		function get_kp_ja_cats( int $_parent, array $inst ) : void {
 
 			// get the settings
 			$hierarchical = filter_var( ( $inst['hierarchical'] ) ?? false, FILTER_VALIDATE_BOOLEAN );

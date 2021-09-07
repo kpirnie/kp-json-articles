@@ -1,15 +1,48 @@
 <?php
+/** 
+ * Article Taxonomies
+ * 
+ * Setup the article taxonomies
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Taxonomies' ) ) {
 
+    /** 
+     * Class KP_JA_Taxonomies
+     * 
+     * The actual class for creating our article taxonomies
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
     class KP_JA_Taxonomies {
 
-        // add in our custom taxonomies
-        public function kp_ja_add_taxonomies( ) {
+        /** 
+         * kp_ja_add_taxonomies
+         * 
+         * The method creates custom taxonomies for the articles synced
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        public function kp_ja_add_taxonomies( ) : void {
 
             // get the rewrite base for these
             $_cat_rewrite = ( empty( get_ja_option( 'json_cat_permalink' ) ) ) ? 'category' : get_ja_option( 'json_cat_permalink' );

@@ -1,7 +1,17 @@
 <?php
+/** 
+ * Sync Info
+ * 
+ * This is the sync info admin page
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 ?>
 <h1>Sync Information</h1>

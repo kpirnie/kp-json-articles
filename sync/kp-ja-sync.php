@@ -1,41 +1,92 @@
 <?php
+/** 
+ * Article Sync
+ * 
+ * Setup the article sync for the plugin
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Sync' ) ) {
 
-    // build us a class to use for syncing the articles
+    /** 
+     * Class KP_JA_Sync
+     * 
+     * The actual class for running our article sync
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
     class KP_JA_Sync {
 
-        // run the sync
-        public function run_sync( ) {
+        /** 
+         * run_sync
+         * 
+         * The method syncs the remote articles to the current site in a new CPT and taxonomies
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        public function run_sync( ) : void {
 
             // show this only if we're syncing via CLI
             if ( defined( 'WP_CLI' ) || class_exists( '\WP_CLI' ) ) {
+
+                // show a message
                 WP_CLI::warning( __( "Pulling your articles.  This may take a bit..." ) );
             }
 
             // try to run the pull
-            try{
+            try {
 
                 // run the sync
                 $this -> do_the_pull( );
+
             } catch( Exception $e ) {
 
-                // there was an issue
-                WP_CLI::error( __( "There was an issue pulling your articles: " . $e -> getMessage( ) ) );
+                // show the error
+                WP_CLI::error( __( $e -> getMessage( ) ) );
+
             }
 
             // show this only if we're syncing via CLI
             if ( defined( 'WP_CLI' ) || class_exists( '\WP_CLI' ) ) {
+
+                // show a success message
                 WP_CLI::success( __( "All set.  Your articles have been synced." ) );
             }
+
         }
 
-        // process the pull
-        private function do_the_pull( ) {
+        /** 
+         * do_the_pull
+         * 
+         * The method makes the remote requests necessary to pull in the articles
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        private function do_the_pull( ) : void {
 
             // gracefully try to set a maximum execution time limit
             @ini_set( 'max_execution_time', 300 );
@@ -119,7 +170,21 @@ if( ! class_exists( 'KP_JA_Sync' ) ) {
                 $_pe_qry = http_build_query( $_qry );
 
                 // get our posts
-                $_posts = wp_remote_get( $_posts_endpoint . '?' . $_pe_qry );
+                $_posts = wp_safe_remote_get( $_posts_endpoint . '?' . $_pe_qry );
+
+                // check if there is an error
+                if ( is_wp_error( $_posts ) ) {
+
+                    // set the error message
+                    $_err_msg = $_posts -> get_error_message( );
+
+                    // throw the error
+                    $this -> kp_ja_throw_error( $_err_msg );
+
+                    // exit the method
+                    return;
+                    
+                }
 
                 // make sure we have a valid response, if so we can proceed
                 if( $_posts && $_posts['response']['code'] == 200 ) {
@@ -138,14 +203,49 @@ if( ! class_exists( 'KP_JA_Sync' ) ) {
 
                     }
 
+                    // show this only if we're syncing via Web
+                    if ( ! defined( 'WP_CLI' ) || ! class_exists( '\WP_CLI' ) ) {
+
+                        // echo out the success
+                        echo '<div class="notice notice-success"><p>Your sync has successfully completed.</p></div>';
+
+                    }
+
+                } else {
+
+                    // get our json decoded response as an array
+                    $_resp = json_decode( $_posts['body'] );
+
+                    // throw the error
+                    $this -> kp_ja_throw_error( $_resp -> message );
+
+                    // exit the method
+                    return;
+
                 }
 
             }
             
         }
 
-        // create the post with all it's meta as our CPT: kp_json_art
-        protected function create_the_post( $_post, $_cat_ep, $_tag_ep ) {
+        /** 
+         * create_the_post
+         * 
+         * The method creates the articles under the new CPT
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @param object $_post The post object to create
+         * @param string $_cat_ep The category endpoint URL
+         * @param string $_tag_ep The tag endpoint URL
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        private function create_the_post( object $_post, string $_cat_ep, string $_tag_ep ) : void {
 
             // setup a string to inject... we want to give credit where it is due
             $_credits = '<blockquote class="">Original Article: <a href="' . esc_url( $_post -> link ) . '" target="_blank" title="' . __( sanitize_text_field( $_post -> title -> rendered ) ) . '">' . esc_url( $_post -> link ) . '</a></blockquote>';
@@ -166,8 +266,7 @@ if( ! class_exists( 'KP_JA_Sync' ) ) {
                 'post_name' => $_post -> slug,
             );
 
-            // check if the post already exists... if it does, only update it... otherwise insert.
-            // we'll use the slug for this
+            // check if the post already exists based on the slug... if it does, only update it... otherwise insert.
             $_post_check = get_posts( array( 'name' => $_post -> slug, 'post_type'=> 'kp_json_art', 'posts_per_page' => 1 ) );
             $_res = null;
 
@@ -203,269 +302,364 @@ if( ! class_exists( 'KP_JA_Sync' ) ) {
                 $_img_endpoint = $_site_to_pull_from . '/wp-json/wp/v2/media/' . $_post -> featured_media; 
                 
                 // there is a featured image, pull it and save it to the post
-                $this -> create_post_media( $_pid, $_img_endpoint, false );
+                $this -> create_post_media( $_pid, $_img_endpoint );
 
             }
             
         }
 
-        // get the post media
-        protected function create_post_media( $_post_id, $_endpoint, $_acf = false ) {
+        /** 
+         * create_post_media
+         * 
+         * The method creates the articles post media
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @param int $_post_id The post ID to attach the media to
+         * @param string $_endpoint The media endpoint URL
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        private function create_post_media( int $_post_id, string $_endpoint ) : void {
 
             // get the endpoint data
-            $_media = wp_remote_get( $_endpoint );
+            $_media = wp_safe_remote_get( $_endpoint );
 
-            // setup the image data
-            $_data = null;
+            // make sure we have a valid response & no error, if so we can proceed
+            if( ( ! is_wp_error( $_media ) ) && ( $_media && $_media['response']['code'] == 200 ) ) {
 
-            // get the info unless the body is empty
-            if( $_media['body'] != 'false' ) {
-                $_data = json_decode( $_media['body'] );
-            }
+                // setup the image data
+                $_data = null;
 
-            // get the image url
-            $_img_url = ( $_data -> guid -> rendered ) ?? null;
-            
-            // If the wordpress download_url function is not available, require it.
-            if ( ! function_exists( 'download_url' ) ) {
-                require_once ABSPATH . 'wp-admin/includes/file.php';
-            }
+                // get the info unless the body is empty
+                if( $_media['body'] != 'false' ) {
+                    $_data = json_decode( $_media['body'] );
+                }
 
-            // wordpress's upload directory
-            $_media_dir = wp_upload_dir( );
+                // get the image url
+                $_img_url = ( $_data -> guid -> rendered ) ?? null;
+                
+                // If the wordpress download_url function is not available, require it.
+                if ( ! function_exists( 'download_url' ) ) {
+                    require_once ABSPATH . 'wp-admin/includes/file.php';
+                }
 
-            // get the filename from the URL
-            $_filename = basename( wp_parse_url( $_img_url, PHP_URL_PATH ) );
+                // wordpress's upload directory
+                $_media_dir = wp_upload_dir( );
 
-            // set the full path to the file to be "saved"
-            $_media_full_path = $_media_dir['path'] . '/' . $_filename;
+                // get the filename from the URL
+                $_filename = basename( wp_parse_url( $_img_url, PHP_URL_PATH ) );
 
-            // we're not going to worry about directories
-            if ( ! is_dir( $_media_full_path ) ) {
+                // set the full path to the file to be "saved"
+                $_media_full_path = $_media_dir['path'] . '/' . $_filename;
 
-                // check if the file already exists, if it does, we do not need to re-download it
-                if( ! file_exists( $_media_full_path ) ){
+                // we're not going to worry about directories
+                if ( ! is_dir( $_media_full_path ) ) {
 
-                    // download it
-                    $_tmp_file = download_url( $_img_url );
+                    // check if the file already exists, if it does, we do not need to re-download it
+                    if( ! file_exists( $_media_full_path ) ){
 
-                    if ( ! is_wp_error( $_tmp_file ) ) {
+                        // download it
+                        $_tmp_file = download_url( $_img_url );
 
-                        // file data
-                        $_file = array(
-                            'name'     => basename( $_img_url ), 
-                            'tmp_name' => $_tmp_file,
-                            'error'    => 0,
-                            'size'     => filesize( $_tmp_file ),
-                        );
+                        if ( ! is_wp_error( $_tmp_file ) ) {
 
-                        $_overrides = array(
-                            'test_form' => false,
-                            'test_size' => true,
-                            'test_upload' => true, 
-                        );
-
-                        // Move the temporary file into the uploads directory.
-                        $_res = wp_handle_sideload( $_file, $_overrides );
-
-                        // try to delete the temporary file
-                        @unlink( $_tmp_file );
-
-                        if ( ! empty( $_res ) ) {
-
-                            // build our attachment data
-                            $_attachment = array(
-                                'guid' => $_res['url'],
-                                'post_mime_type' => $_res['type'],
-                                'post_title' => basename( $_res['file'] ),
-                                'post_content' => '',
-                                'post_status' => 'inherit'
+                            // file data
+                            $_file = array(
+                                'name'     => basename( $_img_url ), 
+                                'tmp_name' => $_tmp_file,
+                                'error'    => 0,
+                                'size'     => filesize( $_tmp_file ),
                             );
-                            
-                            // create the attachment if it does not already exist
-                            $_id = wp_insert_attachment( $_attachment, $_res['file'], $_post_id );
 
-                            // Make sure that this file is included, as wp_generate_attachment_metadata() depends on it.
-                            require_once( ABSPATH . 'wp-admin/includes/image.php' );
+                            $_overrides = array(
+                                'test_form' => false,
+                                'test_size' => true,
+                                'test_upload' => true, 
+                            );
 
-                            // Generate the metadata for the attachment, and update the database record.
-                            $_attach_data = wp_generate_attachment_metadata( $_id, $_res['file'] );
-                            wp_update_attachment_metadata( $_id, $_attach_data );
-                            
-                            // now associate the thumbnail to the post
-                            set_post_thumbnail( $_post_id, $_id );
+                            // Move the temporary file into the uploads directory.
+                            $_res = wp_handle_sideload( $_file, $_overrides );
+
+                            // try to delete the temporary file
+                            @unlink( $_tmp_file );
+
+                            if ( ! empty( $_res ) ) {
+
+                                // build our attachment data
+                                $_attachment = array(
+                                    'guid' => $_res['url'],
+                                    'post_mime_type' => $_res['type'],
+                                    'post_title' => basename( $_res['file'] ),
+                                    'post_content' => '',
+                                    'post_status' => 'inherit'
+                                );
+                                
+                                // create the attachment if it does not already exist
+                                $_id = wp_insert_attachment( $_attachment, $_res['file'], $_post_id );
+
+                                // Make sure that this file is included, as wp_generate_attachment_metadata() depends on it.
+                                require_once( ABSPATH . 'wp-admin/includes/image.php' );
+
+                                // Generate the metadata for the attachment, and update the database record.
+                                $_attach_data = wp_generate_attachment_metadata( $_id, $_res['file'] );
+                                wp_update_attachment_metadata( $_id, $_attach_data );
+                                
+                                // now associate the thumbnail to the post
+                                set_post_thumbnail( $_post_id, $_id );
+
+                            }
 
                         }
+                
+                    } else {
 
+                        // let's see if it's already an attachment
+                        $_attached = get_page_by_title( basename( $_img_url ), OBJECT, 'attachment' );
+
+                        // get the attachment meta 
+                        $_attached_meta = wp_get_attachment_metadata( $_attached -> ID );
+
+                        // now update it:
+                        wp_update_attachment_metadata( $_attached -> ID, $_attached_meta );
+
+                        // and make sure it's associated to the post
+                        set_post_thumbnail( $_post_id, $_attached -> ID );
                     }
-            
-                } else {
 
-                    // let's see if it's already an attachment
-                    $_attached = get_page_by_title( basename( $_img_url ), OBJECT, 'attachment' );
-
-                    // get the attachment meta 
-                    $_attached_meta = wp_get_attachment_metadata( $_attached -> ID );
-
-                    // now update it:
-                    wp_update_attachment_metadata( $_attached -> ID, $_attached_meta );
-
-                    // and make sure it's associated to the post
-                    set_post_thumbnail( $_post_id, $_attached -> ID );
                 }
 
             }
 
         }
 
-        // create the categories
-        protected function create_categories( $_post, $_cats, $_ep ) {
+        /** 
+         * create_categories
+         * 
+         * The method creates the articles categories
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @param int $_post The post ID
+         * @param array $_cats The categories from the originating post
+         * @param string $_ep The endpoiont URL for the remote categories
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        private function create_categories( int $_post, array $_cats, string $_ep ) : void {
 
             // get the categories from the feed, so we can get the names
             $_cdl_cats = implode( ',', $_cats );
 
             // get the remote categories
-            $_rcats = wp_remote_get( $_ep . '?include=' . $_cdl_cats );
+            $_rcats = wp_safe_remote_get( $_ep . '?include=' . $_cdl_cats );
 
-            // hold our response
-            $_resp = null;
+            // make sure we have a valid response & no error, if so we can proceed
+            if( ( ! is_wp_error( $_rcats ) ) && ( $_rcats && $_rcats['response']['code'] == 200 ) ) {
 
-            // if there is a return, decode our response
-            if( $_rcats ) {
-                $_resp = json_decode( $_rcats['body'] ); 
-            }
+                // hold our response
+                $_resp = null;
 
-            // hold our new category id's
-            $_new_cats = array( );
-
-            // check if the category returned from the wp already exists... if not create it, otherwise skip it
-            foreach( $_resp as $_new_term ) {
-
-                // get the current categories
-                $_cur_cats = get_terms( array( 'taxonomy' => 'kp_json_art_cats', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
-
-                // if there's nothing returned
-                if( ! $_cur_cats ) {
-
-                    // create the category
-                    $_new_cat_id = wp_insert_category( array(
-                        'taxonomy' => 'kp_json_art_cats',
-                        'cat_name' => $_new_term -> name,
-                    ) );
-
-                    // add it to the array
-                    if( $_new_cat_id != 0 ) {
-                        $_new_cats[] = $_new_cat_id;
-                    }
-                } else {
-
-                    // add it to the array
-                    $_new_cats[] = $_cur_cats[0] -> term_id;
+                // if there is a return, decode our response
+                if( $_rcats ) {
+                    $_resp = json_decode( $_rcats['body'] ); 
                 }
-            }
 
-            // now we need to associate the categories to the posts
-            $_t = wp_set_post_terms( $_post, $_new_cats, 'kp_json_art_cats' );
+                // hold our new category id's
+                $_new_cats = array( );
+
+                // check if the category returned from the wp already exists... if not create it, otherwise skip it
+                foreach( $_resp as $_new_term ) {
+
+                    // get the current categories
+                    $_cur_cats = get_terms( array( 'taxonomy' => 'kp_json_art_cats', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
+
+                    // if there's nothing returned
+                    if( ! $_cur_cats ) {
+
+                        // create the category
+                        $_new_cat_id = wp_insert_category( array(
+                            'taxonomy' => 'kp_json_art_cats',
+                            'cat_name' => $_new_term -> name,
+                        ) );
+
+                        // add it to the array
+                        if( $_new_cat_id != 0 ) {
+                            $_new_cats[] = $_new_cat_id;
+                        }
+                    } else {
+
+                        // add it to the array
+                        $_new_cats[] = $_cur_cats[0] -> term_id;
+                    }
+                }
+
+                // now we need to associate the categories to the posts
+                wp_set_post_terms( $_post, $_new_cats, 'kp_json_art_cats' );
+
+            }
 
         }
 
-        // create the tags
-        protected function create_tags( $_post, $_tags, $_ep ) {
+        /** 
+         * create_tags
+         * 
+         * The method creates the articles tags
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @param int $_post The post ID
+         * @param array $_tags The tags from the originating post
+         * @param string $_ep The endpoiont URL for the remote categories
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        private function create_tags( int $_post, array $_tags, string $_ep ) : void {
 
             // get the categories from the feed, so we can get the names
             $_cdl_cats = implode( ',', $_tags );
 
             // get the remote tags
-            $_rcats = wp_remote_get( $_ep . '?include=' . $_cdl_cats );
+            $_rcats = wp_safe_remote_get( $_ep . '?include=' . $_cdl_cats );
 
-            // hold the response
-            $_resp = null;
+            // make sure we have a valid response & no error, if so we can proceed
+            if( ( ! is_wp_error( $_rcats ) ) && ( $_rcats && $_rcats['response']['code'] == 200 ) ) {
 
-            // if we have any populate our response
-            if( $_rcats ) {
-                $_resp = json_decode( $_rcats['body'] ); 
-            }
+                // hold the response
+                $_resp = null;
 
-            // hold our new category id's
-            $_new_cats = array( );
-
-            // check if the category returned from the wp already exists... if not create it, otherwise skip it
-            foreach( $_resp as $_new_term ) {
-
-                // get the current tags
-                $_cur_cats = get_terms( array( 'taxonomy' => 'kp_json_art_tags', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
-                
-                // if we currently do not have any
-                if( ! $_cur_cats ) {
-
-                    // create the tag
-                    $_new_cat_id = wp_insert_category( array(
-                        'taxonomy' => 'kp_json_art_tags',
-                        'cat_name' => $_new_term -> name,
-                    ), true );
-                    
-                    // add it to the array
-                    if( $_new_cat_id != 0 ) {
-                        $_new_cats[] = $_new_cat_id;
-                    }
-                } else {
-
-                    // add it to the array
-                    $_new_cats[] = $_cur_cats[0] -> term_id;
+                // if we have any populate our response
+                if( $_rcats ) {
+                    $_resp = json_decode( $_rcats['body'] ); 
                 }
-            }
 
-            // now we need to associate the categories to the posts
-            $_t = wp_set_post_terms( $_post, $_new_cats, 'kp_json_art_tags' );
+                // hold our new category id's
+                $_new_cats = array( );
+
+                // check if the category returned from the wp already exists... if not create it, otherwise skip it
+                foreach( $_resp as $_new_term ) {
+
+                    // get the current tags
+                    $_cur_cats = get_terms( array( 'taxonomy' => 'kp_json_art_tags', 'hide_empty' => false, 'slug' => $_new_term -> slug ) );
+                    
+                    // if we currently do not have any
+                    if( ! $_cur_cats ) {
+
+                        // create the tag
+                        $_new_cat_id = wp_insert_category( array(
+                            'taxonomy' => 'kp_json_art_tags',
+                            'cat_name' => $_new_term -> name,
+                        ), true );
+                        
+                        // add it to the array
+                        if( $_new_cat_id != 0 ) {
+                            $_new_cats[] = $_new_cat_id;
+                        }
+                    } else {
+
+                        // add it to the array
+                        $_new_cats[] = $_cur_cats[0] -> term_id;
+                    }
+                }
+
+                // now we need to associate the categories to the posts
+                wp_set_post_terms( $_post, $_new_cats, 'kp_json_art_tags' );
+
+            }
 
         }
 
-        // pull the category or tag ids
-        protected function pull_categories( $_ep, $_cl ) {
+        /** 
+         * pull_categories
+         * 
+         * The method pulls the categories or tags for the article
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @param string $_ep The endpoint to pull
+         * @param string $_cl The comma-delimited list of categories/tags to actually pull
+         * 
+         * @return string Returns a comma-delimited list of categories/tags
+         * 
+        */
+        private function pull_categories( string $_ep, string $_cl ) : string {
 
             // hold our cat string
-            $_cat_string = null;
+            $_cat_string = '';
 
             // we need a cdl of the category id's to pass to our posts endpoint
             $_categories = trim( $_cl ); // make sure to remove the whitespace
             
             // get the remote categories
-            $_cats = wp_remote_get( $_ep . '?slug=' . $_categories );
-            
-            $_resp = null;
-            
-            // if we have a response
-            if( $_cats ) {
-                $_resp = $_cats['body'];
-            }
-            
-            // decode the returned json
-            $_cats = json_decode( $_resp );
-            
-            // we're good
-            if( $_cats ){
-            
-                // how many are there?
-                $_cCt = count( $_cats );
-            
-                // loop over them
-                for( $i = 0; $i < $_cCt; ++$i ) {
+            $_cats = wp_safe_remote_get( $_ep . '?slug=' . $_categories );
 
-                    // append it to the cat string
-                    $_cat_string .= $_cats[$i] -> id . ',';
+            // make sure we have a valid response & no error, if so we can proceed
+            if( ( ! is_wp_error( $_cats ) ) && ( $_cats && $_cats['response']['code'] == 200 ) ) {
+            
+                // hold the response
+                $_resp = null;
+                
+                // if we have a response
+                if( $_cats ) {
+                    $_resp = $_cats['body'];
                 }
-            
-                // remove the final comma
-                $_cat_string = rtrim( $_cat_string, ',' );
+                
+                // decode the returned json
+                $_cats = json_decode( $_resp );
+                
+                // we're good
+                if( $_cats ){
+                
+                    // how many are there?
+                    $_cCt = count( $_cats );
+                
+                    // loop over them
+                    for( $i = 0; $i < $_cCt; ++$i ) {
+
+                        // append it to the cat string
+                        $_cat_string .= $_cats[$i] -> id . ',';
+                    }
+                
+                    // remove the final comma
+                    $_cat_string = rtrim( $_cat_string, ',' );
+                }
+
             }
-            
-            // return our string
+
+            // return the cat string
             return $_cat_string;
 
         }
 
-        // clean up the posts
-        protected function kp_ja_clean_up( ) {
+        /** 
+         * kp_ja_clean_up
+         * 
+         * Cleans out the original articles, categories, media, and tags
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        private function kp_ja_clean_up( ) : void {
 
             // query the post type
             $_posts = get_posts( array( 'post_type' => 'kp_json_art', 'numberposts' => -1 ) );
@@ -502,11 +696,59 @@ if( ! class_exists( 'KP_JA_Sync' ) ) {
 
         }
 
-        // format the date range
-        protected function format_date_range( $_str ) {
+        /** 
+         * format_date_range
+         * 
+         * The method creates the articles tags
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @param string $_str The original date string to format
+         * 
+         * @return string Returns a formatted date string
+         * 
+        */
+        private function format_date_range( string $_str ) : string {
 
             // format our date range
             return date( 'Y-m-d', strtotime( date( 'Y-d-m', strtotime( '01/' . $_str ) ) ) );
+        }
+
+        /** 
+         * kp_ja_throw_error
+         * 
+         * Throws the proper error based on where we are syncing
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @param string $_msg The error message to present
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+        private function kp_ja_throw_error( string $_msg ) : void {
+
+            // if we are in CLI
+            if ( defined( 'WP_CLI' ) || class_exists( '\WP_CLI' ) ) {
+
+                // thrown an exception
+                throw new Exception( $_msg );
+
+            } else {
+
+                // set an error response code
+                http_response_code( 500 );
+
+                // render out an error message
+                echo '<div id="message" class="notice notice-error"><p>' . __( $_msg ) . '</p></div>';
+            }
+
         }
 
     }

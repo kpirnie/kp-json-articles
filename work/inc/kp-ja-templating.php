@@ -1,18 +1,51 @@
 <?php
+/** 
+ * Article Templating
+ * 
+ * Setup the templates for the articles
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Framework
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // check if the class already exists
 if( ! class_exists( 'KP_JA_Templating' ) ) {
 
+	/** 
+     * Class KP_JA_Templating
+     * 
+     * The actual class for setting up the article templates
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Framework
+     * 
+    */
 	class KP_JA_Templating {
 
-		// add in our template processing
-		public function kp_ja_add_templating( ) {
+		/** 
+         * kp_ja_add_templating
+         * 
+         * The method adds the filters for the articles
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Framework
+         * 
+         * @return void This method does not return anything.
+         * 
+        */
+		public function kp_ja_add_templating( ) : void {
 
 			// hook into our templating filter
-			add_filter( 'template_include', function( $template ) {
+			add_filter( 'template_include', function( $template ) : string {
 
 				// get our post global
 				global $post;
