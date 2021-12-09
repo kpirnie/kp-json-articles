@@ -10,9 +10,11 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 == Description ==
+
 KP JSON Articles pulls in articles from another wordpress site through the normal json endpoints, it then parses the categories, tags, and attempts to pull the media.  You can change the permalinks for each, create a sidebar and add widgets to existing sidebars.
 
 == Features ==
+
 1. Ability to pull blog articles from another Wordpress website
     1. Configured site must have the JSON API enabled.
 2. Creates or Updates posts, categories, tags, and tries to create the media for the posts
@@ -26,11 +28,13 @@ KP JSON Articles pulls in articles from another wordpress site through the norma
 8. Documentation and Usage in WP Admin
 
 == Installation ==
+
 1. Download the plugin, unzip it, and upload to your sites `/wp-content/plugins/` directory
     1. You can also upload it directly to your Plugins admin
 2. Activate the plugin through the 'Plugins' menu in WordPress
 
 == Frequently Asked Questions ==
+
 = Why would I need this plugin? =
 
 I personally had a use case where I created my articles in my support website, but wanted to display them in my personal website, so I developed this plugin to handle it.
@@ -48,12 +52,14 @@ No.  We do this to keep the originality of the posts.
 Absolutely.  Check the plugins "templates/" directory, and copy the files to your theme.  You can make your modifications there.
 
 == Screenshots ==
+
 1. Main Settings
 2. Sync Settings
 3. Articles
 4. Sync WP Cron Job
 
 == Changelog ==
+
 = 0.7.14 =
 * VERIFY: Core 5.8.1 Compliant
 

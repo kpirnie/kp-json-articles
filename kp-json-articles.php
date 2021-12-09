@@ -23,4 +23,4 @@ define( 'KPJA_DIRNAME', basename( dirname( __FILE__ ) ) );
 define( 'KPJA_FILENAME', basename( __FILE__ ) );
 
 // Include our "work"
-require dirname( __FILE__ ) . '/work/common.php';
+require dirname( __FILE__ ) . '/work/common.php'; 
