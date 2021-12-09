@@ -151,6 +151,9 @@ if( ! class_exists( 'KP_JA_Permissions' ) ) {
 
             } );
 
+            // create an action hook to be fired off here
+            do_action( 'kpja_admin_permissions' );
+
         }
 
     }

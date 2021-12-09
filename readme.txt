@@ -3,9 +3,9 @@ Contributors: kevp75
 Donate link: https://paypal.me/kevinpirnie
 Tags: remote articles, json, json articles, remote posts, remote blog
 Requires at least: 5.0
-Tested up to: 5.8.1
+Tested up to: 5.9
 Requires PHP: 7.3
-Stable tag: 0.7.14
+Stable tag: 0.8.77
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -59,6 +59,17 @@ Absolutely.  Check the plugins "templates/" directory, and copy the files to you
 4. Sync WP Cron Job
 
 == Changelog ==
+= 0.8.77 =
+* VERIFY: Core 5.9 Compliant
+* FEATURE: create some action hooks, listed below
+    * `kpja_admin_permissions` - fires off after the admin pages permissions are squared away for the articles.
+    done in case developers need more control over the permissions already set
+    * `kpja_pre_cpt_create` - fires off before the custom post type is created
+    * `kpja_post_cpt_create` - fires off after the custom post type is created
+    * `kpja_pre_tax_create` - fires off before the taxonomies are created
+    * `kpja_post_tax_create` - fires off after the taxonomies are created
+* FIX: Revamped the article image pulling.  Should get all post thumbnails attached to a remote post now.
+    - implemented a sample in the template kpja-single.php to show it working.
 
 = 0.7.14 =
 * VERIFY: Core 5.8.1 Compliant

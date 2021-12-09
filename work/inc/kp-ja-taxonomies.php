@@ -44,6 +44,9 @@ if( ! class_exists( 'KP_JA_Taxonomies' ) ) {
         */
         public function kp_ja_add_taxonomies( ) : void {
 
+            // fire off an action here
+			do_action( 'kpja_pre_tax_create' );
+
             // get the rewrite base for these
             $_cat_rewrite = ( empty( get_ja_option( 'json_cat_permalink' ) ) ) ? 'category' : get_ja_option( 'json_cat_permalink' );
             $_tag_rewrite = ( empty( get_ja_option( 'json_tag_permalink' ) ) ) ? 'tag' : get_ja_option( 'json_tag_permalink' );
@@ -83,6 +86,9 @@ if( ! class_exists( 'KP_JA_Taxonomies' ) ) {
 
             // flush our rewrites
             flush_rewrite_rules( );
+
+            // fire off an action here
+			do_action( 'kpja_post_tax_create' );
 
         }
 

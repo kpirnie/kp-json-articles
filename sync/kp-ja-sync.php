@@ -343,94 +343,43 @@ if( ! class_exists( 'KP_JA_Sync' ) ) {
                 // get the image url
                 $_img_url = ( $_data -> guid -> rendered ) ?? null;
                 
-                // If the wordpress download_url function is not available, require it.
-                if ( ! function_exists( 'download_url' ) ) {
-                    require_once ABSPATH . 'wp-admin/includes/file.php';
-                }
+                // try to get the image
+                $_resp = wp_safe_remote_get( $_img_url, array( 'timeout' => 30 ) );
 
-                // wordpress's upload directory
-                $_media_dir = wp_upload_dir( );
+                // hold a data array
+                $_data = array( );
 
-                // get the filename from the URL
-                $_filename = basename( wp_parse_url( $_img_url, PHP_URL_PATH ) );
+                // if there is no error
+                if( ! is_wp_error( $_resp ) ) {
 
-                // set the full path to the file to be "saved"
-                $_media_full_path = $_media_dir['path'] . '/' . $_filename;
+                    // get the file's bits
+                    $_bits = wp_remote_retrieve_body( $_resp );
 
-                // we're not going to worry about directories
-                if ( ! is_dir( $_media_full_path ) ) {
+                    // setup the filename
+                    $_filename = basename( wp_parse_url( $_img_url, PHP_URL_PATH ) );
 
-                    // check if the file already exists, if it does, we do not need to re-download it
-                    if( ! file_exists( $_media_full_path ) ){
+                    // upload it based on it's bits
+                    $_upload = wp_upload_bits( $_filename, null, $_bits );
 
-                        // download it
-                        $_tmp_file = download_url( $_img_url );
+                    // attachment options
+                    $_attachment = array(
+                        'post_title'=> $_filename,
+                        'post_mime_type' => $_upload['type'],
+                        'guid' => $_upload['url']
+                    );
 
-                        if ( ! is_wp_error( $_tmp_file ) ) {
+                    // insert the attachment
+                    $_img_id = wp_insert_attachment( $_attachment, $_upload['file'], 0 );
 
-                            // file data
-                            $_file = array(
-                                'name'     => basename( $_img_url ), 
-                                'tmp_name' => $_tmp_file,
-                                'error'    => 0,
-                                'size'     => filesize( $_tmp_file ),
-                            );
+                    // get the attachment meta data
+                    $_data = wp_generate_attachment_metadata( $_img_id, $_upload['file'] );
 
-                            $_overrides = array(
-                                'test_form' => false,
-                                'test_size' => true,
-                                'test_upload' => true, 
-                            );
+                    // update the attachment
+                    wp_update_attachment_metadata( $_img_id, $_data );
 
-                            // Move the temporary file into the uploads directory.
-                            $_res = wp_handle_sideload( $_file, $_overrides );
-
-                            // try to delete the temporary file
-                            @unlink( $_tmp_file );
-
-                            if ( ! empty( $_res ) ) {
-
-                                // build our attachment data
-                                $_attachment = array(
-                                    'guid' => $_res['url'],
-                                    'post_mime_type' => $_res['type'],
-                                    'post_title' => basename( $_res['file'] ),
-                                    'post_content' => '',
-                                    'post_status' => 'inherit'
-                                );
-                                
-                                // create the attachment if it does not already exist
-                                $_id = wp_insert_attachment( $_attachment, $_res['file'], $_post_id );
-
-                                // Make sure that this file is included, as wp_generate_attachment_metadata() depends on it.
-                                require_once( ABSPATH . 'wp-admin/includes/image.php' );
-
-                                // Generate the metadata for the attachment, and update the database record.
-                                $_attach_data = wp_generate_attachment_metadata( $_id, $_res['file'] );
-                                wp_update_attachment_metadata( $_id, $_attach_data );
-                                
-                                // now associate the thumbnail to the post
-                                set_post_thumbnail( $_post_id, $_id );
-
-                            }
-
-                        }
-                
-                    } else {
-
-                        // let's see if it's already an attachment
-                        $_attached = get_page_by_title( basename( $_img_url ), OBJECT, 'attachment' );
-
-                        // get the attachment meta 
-                        $_attached_meta = wp_get_attachment_metadata( $_attached -> ID );
-
-                        // now update it:
-                        wp_update_attachment_metadata( $_attached -> ID, $_attached_meta );
-
-                        // and make sure it's associated to the post
-                        set_post_thumbnail( $_post_id, $_attached -> ID );
-                    }
-
+                    // add the thumbnail to the post
+                    set_post_thumbnail( $_post_id, $_img_id );
+                    
                 }
 
             }

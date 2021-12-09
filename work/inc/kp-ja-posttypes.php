@@ -43,6 +43,9 @@ if( ! class_exists( 'KP_JA_PostTypes' ) ) {
          * 
         */
 		public function kp_ja_add_post_types( ) : void {
+
+			// fire off an action here
+			do_action( 'kpja_pre_cpt_create' );
 			
 			// get the rewrite base for this
 			$_rewrite = ( get_ja_option( 'json_permalink' ) ) ?? 'our-articles';
@@ -81,6 +84,9 @@ if( ! class_exists( 'KP_JA_PostTypes' ) ) {
 
 			// flush the rewrites so we can have permalinks
 			flush_rewrite_rules( );
+
+			// fire off an action here
+			do_action( 'kpja_post_cpt_create' );
 
 		}
 

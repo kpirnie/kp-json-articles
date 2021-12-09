@@ -38,6 +38,10 @@ get_header( );
                         // setup a couple variables
                         $_link = get_the_permalink( );
                         $_pid = $post -> ID;
+
+                        // get the post thumbnail
+                        $_thumb = get_the_post_thumbnail_url( $_pid, 'thumbnail' );
+
                     ?>
                         <div class="container">
                             <article class="row clearfix">
@@ -88,8 +92,12 @@ get_header( );
                                 <section class="section article-content">
                                     <?php
 
+                                        // throw the image in here floated right to the content
+                                        _e( '<img src="' . $_thumb . '" style="float:right;margin:15px;" />' );
+
                                         // echo out our article
-                                        _e( $post -> post_content ); 
+                                        _e( $post -> post_content );
+
                                     ?>
                                 </section>
                             </article>
