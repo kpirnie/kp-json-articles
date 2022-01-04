@@ -1,0 +1,49 @@
+{
+  "name": "kp-json-articles",
+  "package": "KP JSON Articles",
+  "version": "0.9.37",
+  "description": "KP JSON Articles pulls in articles from another wordpress site through the normal json endpoints, it then parses the categories, tags, and attempts to pull the media.  You can change the permalinks for each, create a sidebar and add widgets to existing sidebars.",
+  "main": "gulpfile.js",
+  "source": "source",
+  "distribution": "dist",
+  "production" : {
+    "shouldcopy": false,
+    "path" : "YOUR PATH TO THE PRODUCTION LOCATION"
+  },
+  "license": "GPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/kp-development/wordpress/plugins/kp-json-articles.git"
+  },
+  "engines": {
+    "node": ">=16.13.1"
+  },
+  "type": "module",
+  "author": {
+    "name": "Kevin Pirnie",
+    "email": "me@kpirnie.com",
+    "url": "https://kevinpirnie.com/"
+  },
+  "bugs": {
+    "url": "https://gitlab.com/kp-development/wordpress/plugins/kp-json-articles/issues",
+    "email": "me@kpirnie.com"
+  },
+  "homepage": "https://kevinpirnie.com/kevin-pirnies-articles/wordpress-plugin-json-articles/",
+  "devDependencies": {
+    "del": "latest",
+    "gulp": "latest",
+    "gulp-concat": "latest",
+    "gulp-cssnano": "latest",
+    "gulp-imagemin": "latest",
+    "gulp-rename": "latest",
+    "gulp-replace": "latest",
+    "gulp-sass": "latest",
+    "gulp-svgo": "latest",
+    "gulp-uglify": "latest",
+    "gulp-wp-pot": "latest",
+    "sass": "latest"
+  },
+  "dependencies": {
+    "node-fetch": "latest"
+  }
+}
