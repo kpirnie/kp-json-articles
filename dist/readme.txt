@@ -3,9 +3,9 @@ Contributors: kevp75
 Donate link: https://paypal.me/kevinpirnie
 Tags: remote articles, json, json articles, remote posts, remote blog
 Requires at least: 5.0
-Tested up to: 5.9
+Tested up to: 6.0
 Requires PHP: 7.3
-Stable tag: 0.9.37
+Stable tag: 0.10.55
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -59,6 +59,11 @@ Absolutely.  Check the plugins "templates/" directory, and copy the files to you
 4. Sync WP Cron Job
 
 == Changelog ==
+
+= 0.10.55 =
+* Test: Up to 6.0 compliant
+* Test: Up to PHP 8.1 Compliant
+* New: Plugin Icon =)
 
 = 0.9.37 =
 * FEATURE: Translation ready

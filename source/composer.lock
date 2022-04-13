@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a37061949565cb990531792eeed96983",
+    "content-hash": "4ea52a48ddb95439654b5f71b3a2422f",
     "packages": [
         {
             "name": "htmlburger/carbon-fields",
@@ -154,5 +154,5 @@
     "prefer-lowest": false,
     "platform": [],
     "platform-dev": [],
-    "plugin-api-version": "2.1.0"
+    "plugin-api-version": "2.2.0"
 }

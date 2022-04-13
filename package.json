@@ -1,7 +1,7 @@
 {
   "name": "kp-json-articles",
   "package": "KP JSON Articles",
-  "version": "0.9.37",
+  "version": "0.10.55",
   "description": "KP JSON Articles pulls in articles from another wordpress site through the normal json endpoints, it then parses the categories, tags, and attempts to pull the media.  You can change the permalinks for each, create a sidebar and add widgets to existing sidebars.",
   "main": "gulpfile.js",
   "source": "source",
